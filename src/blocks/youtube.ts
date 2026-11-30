@@ -22,7 +22,8 @@ registerBlock('youtube', (block) => {
         click: () => {
           const iframe = h('iframe', {
             class: 'yt__iframe',
-            src: youtubeEmbedUrl(id),
+            // El toque en la fachada es el gesto explícito del usuario: arranca directamente.
+            src: `${youtubeEmbedUrl(id)}&autoplay=1`,
             title,
             allow: 'encrypted-media; picture-in-picture; fullscreen',
             allowfullscreen: true,

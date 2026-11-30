@@ -11,7 +11,10 @@ registerBlock('image', (block, ctx) => {
       type: 'button',
       class: 'polaroid__btn',
       'aria-haspopup': 'dialog',
-      on: { click: () => ctx.openLightbox([{ src, alt, caption: block.caption }], 0) },
+      on: {
+        click: (event) =>
+          ctx.openLightbox([{ src, alt, caption: block.caption }], 0, event.currentTarget as HTMLElement),
+      },
     },
     img,
   );

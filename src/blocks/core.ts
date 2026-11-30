@@ -9,8 +9,8 @@ export interface RenderContext {
   day: number;
   /** Convierte una ruta de multimedia del contenido en una URL utilizable. */
   resolveMedia: (src: string) => string;
-  /** Abre el visor ampliado. Las imágenes ya deben traer `src` resuelto. */
-  openLightbox: (images: MediaImage[], index: number) => void;
+  /** Abre el visor ampliado. Las imágenes ya deben traer `src` resuelto; `trigger` recibe el foco al cerrar. */
+  openLightbox: (images: MediaImage[], index: number, trigger?: HTMLElement | null) => void;
 }
 
 export type BlockRenderer<T extends Block = Block> = (block: T, ctx: RenderContext) => HTMLElement;

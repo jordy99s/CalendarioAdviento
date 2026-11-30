@@ -33,7 +33,7 @@ registerBlock('gallery', (block, ctx) => {
             type: 'button',
             class: 'polaroid__btn',
             'aria-haspopup': 'dialog',
-            on: { click: () => ctx.openLightbox(images, i) },
+            on: { click: (event) => ctx.openLightbox(images, i, event.currentTarget as HTMLElement) },
           },
           h('img', { src: image.src, alt: image.alt, loading: 'lazy', decoding: 'async' }),
         ),
@@ -42,7 +42,16 @@ registerBlock('gallery', (block, ctx) => {
     ),
   );
 
-  const track = h('ul', { class: 'gallery__track', role: 'list', tabindex: multiple ? '0' : undefined }, ...slides);
+  const track = h(
+    'ul',
+    {
+      class: 'gallery__track',
+      role: 'list',
+      tabindex: multiple ? '0' : undefined,
+      'aria-label': multiple ? 'Galería de fotos, desliza para ver más' : undefined,
+    },
+    ...slides,
+  );
 
   const root = h('section', { class: 'block block--gallery gallery', 'aria-label': 'Galería de fotos' }, track);
 
@@ -80,8 +89,9 @@ registerBlock('gallery', (block, ctx) => {
     function update(index: number): void {
       current = index;
       status.textContent = `${index + 1} / ${total}`;
-      prev.disabled = index === 0;
-      next.disabled = index === total - 1;
+      // aria-disabled (no `disabled`): si el botón con el foco se desactivara, el foco caería al <body>.
+      prev.setAttribute('aria-disabled', String(index === 0));
+      next.setAttribute('aria-disabled', String(index === total - 1));
       thumbs.forEach((thumb, i) => {
         if (i === index) thumb.setAttribute('aria-current', 'true');
         else thumb.removeAttribute('aria-current');

@@ -139,9 +139,11 @@ describe('image', () => {
     const el = renderBlock({ type: 'image', src: 'media/a.jpg', alt: 'A' }, makeCtx({ openLightbox: openLb }));
     el.querySelector('button')!.click();
     expect(openLb).toHaveBeenCalledTimes(1);
-    const [images, index] = openLb.mock.calls[0] as [MediaImage[], number];
+    const [images, index, trigger] = openLb.mock.calls[0] as [MediaImage[], number, HTMLElement];
     expect(index).toBe(0);
     expect(images[0]!.src).toBe('/resolved/media/a.jpg');
+    // El botón pulsado viaja como disparador para devolverle el foco (Safari/Firefox macOS no enfocan al hacer clic).
+    expect(trigger).toBe(el.querySelector('button'));
   });
 });
 
@@ -169,13 +171,18 @@ describe('gallery', () => {
     const el = renderBlock({ type: 'gallery', images }, makeCtx());
     const [prev, next] = Array.from(el.querySelectorAll<HTMLButtonElement>('.gallery__nav'));
     const status = el.querySelector('.gallery__status')!;
-    expect(prev!.disabled).toBe(true);
+    expect(prev!.getAttribute('aria-disabled')).toBe('true');
     next!.click();
     expect(status.textContent).toBe('2 / 3');
-    expect(prev!.disabled).toBe(false);
+    expect(prev!.getAttribute('aria-disabled')).toBe('false');
     next!.click();
     expect(status.textContent).toBe('3 / 3');
-    expect(next!.disabled).toBe(true);
+    expect(next!.getAttribute('aria-disabled')).toBe('true');
+    next!.click(); // en el extremo: se ignora
+    expect(status.textContent).toBe('3 / 3');
+    // Nunca `disabled`: un botón con el foco que se desactiva lo pierde.
+    expect(prev!.disabled).toBe(false);
+    expect(next!.disabled).toBe(false);
     prev!.click();
     expect(status.textContent).toBe('2 / 3');
   });
@@ -184,10 +191,17 @@ describe('gallery', () => {
     const openLb = vi.fn();
     const el = renderBlock({ type: 'gallery', images }, makeCtx({ openLightbox: openLb }));
     el.querySelectorAll<HTMLButtonElement>('.gallery__slide button')[1]!.click();
-    const [passed, index] = openLb.mock.calls[0] as [MediaImage[], number];
+    const [passed, index, trigger] = openLb.mock.calls[0] as [MediaImage[], number, HTMLElement];
     expect(index).toBe(1);
+    expect(trigger).toBe(el.querySelectorAll('.gallery__slide button')[1]);
     expect(passed).toHaveLength(3);
     expect(passed[1]!.src).toBe('/resolved/media/2.jpg');
+  });
+
+  it('el carril desplazable (tabindex=0) tiene nombre accesible', () => {
+    const track = renderBlock({ type: 'gallery', images }, makeCtx()).querySelector('.gallery__track')!;
+    expect(track.getAttribute('tabindex')).toBe('0');
+    expect(track.getAttribute('aria-label')).toBe('Galería de fotos, desliza para ver más');
   });
 
   it('una sola imagen no muestra controles', () => {
@@ -217,12 +231,12 @@ describe('youtube', () => {
     expect(img.getAttribute('src')).toContain('i.ytimg.com/vi/dQw4w9WgXcQ');
   });
 
-  it('tras el clic aparece el iframe nocookie sin autoplay y el enlace sigue', () => {
+  it('tras el clic aparece el iframe nocookie con autoplay (el clic es el gesto) y el enlace sigue', () => {
     const el = renderBlock({ type: 'youtube', url: YT, title: 'Canción' }, makeCtx());
     el.querySelector('button')!.click();
     const iframe = el.querySelector('iframe')!;
     expect(iframe.src.startsWith('https://www.youtube-nocookie.com/embed/')).toBe(true);
-    expect(iframe.src).not.toContain('autoplay=1');
+    expect(iframe.src).toContain('autoplay=1');
     expect(iframe.title).toBe('Canción');
     expect(iframe.getAttribute('allow')).toBe('encrypted-media; picture-in-picture; fullscreen');
     expect(iframe.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin');
@@ -421,5 +435,120 @@ describe('lightbox', () => {
   it('una lista vacía no abre nada', () => {
     openLightbox([], 0);
     expect(dialog()).toBeNull();
+  });
+
+  it('al cerrar devuelve el foco al disparador indicado aunque activeElement sea body', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger); // sin enfocar: simula Safari/Firefox macOS
+    openLightbox(imgs, 0, trigger);
+    key('Escape');
+    return vi.waitFor(() => {
+      expect(dialog()).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
+  it('los botones usan aria-disabled y conservan el foco en el extremo; las flechas siguen funcionando', () => {
+    openLightbox(imgs, 1);
+    const next = dialog()!.querySelector<HTMLButtonElement>('.lightbox__nav--next')!;
+    const prev = dialog()!.querySelector<HTMLButtonElement>('.lightbox__nav--prev')!;
+    expect(prev.getAttribute('aria-disabled')).toBe('false');
+    next.focus();
+    next.click();
+    expect(img().getAttribute('src')).toBe('/c.jpg');
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    expect(next.disabled).toBe(false);
+    expect(document.activeElement).toBe(next);
+    next.click(); // se ignora
+    expect(img().getAttribute('src')).toBe('/c.jpg');
+    key('ArrowLeft');
+    expect(img().getAttribute('src')).toBe('/b.jpg');
+  });
+
+  describe('clic en el escenario', () => {
+    const stageEvents = (down: [number, number], up: [number, number]) => {
+      const stage = dialog()!.querySelector('.lightbox__stage')!;
+      stage.dispatchEvent(new MouseEvent('pointerdown', { clientX: down[0], clientY: down[1], bubbles: true }));
+      stage.dispatchEvent(new MouseEvent('pointerup', { clientX: up[0], clientY: up[1], bubbles: true }));
+      stage.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    };
+
+    it('un arrastre de más de 10 px que acaba en el escenario no cierra', () => {
+      openLightbox([imgs[0]!], 0);
+      stageEvents([100, 100], [100, 130]);
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('un toque quieto en el escenario sí cierra', () => {
+      openLightbox([imgs[0]!], 0);
+      stageEvents([100, 100], [102, 101]);
+      return vi.waitFor(() => expect(dialog()).toBeNull());
+    });
+  });
+
+  describe('ruta nativa de dialog (showModal y close simulados, jsdom no los trae)', () => {
+    let showModal: ReturnType<typeof vi.fn>;
+    let closeSpy: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+      showModal = vi.fn(function (this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      });
+      // Como en el navegador: close() quita `open` y avisa con un evento close asíncrono.
+      closeSpy = vi.fn(function (this: HTMLDialogElement) {
+        if (!this.hasAttribute('open')) return;
+        this.removeAttribute('open');
+        queueMicrotask(() => this.dispatchEvent(new Event('close')));
+      });
+      Object.defineProperty(proto, 'showModal', { configurable: true, writable: true, value: showModal });
+      Object.defineProperty(proto, 'close', { configurable: true, writable: true, value: closeSpy });
+    });
+
+    afterEach(() => {
+      const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+      delete proto.showModal;
+      delete proto.close;
+    });
+
+    it('abre con showModal()', () => {
+      openLightbox(imgs, 0);
+      expect(showModal).toHaveBeenCalledTimes(1);
+      expect(dialog()!.open).toBe(true);
+    });
+
+    it('Escape y el boton cerrar llaman a close() y el dialogo desaparece', async () => {
+      openLightbox(imgs, 0);
+      key('Escape');
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(dialog()).toBeNull());
+
+      openLightbox(imgs, 0);
+      dialog()!.querySelector<HTMLButtonElement>('.lightbox__close')!.click();
+      expect(closeSpy).toHaveBeenCalledTimes(2);
+      await vi.waitFor(() => expect(dialog()).toBeNull());
+    });
+
+    it('un cierre nativo (evento close, p. ej. Escape del navegador) limpia el dialogo y devuelve el foco', () => {
+      const trigger = document.createElement('button');
+      document.body.append(trigger);
+      trigger.focus();
+      openLightbox(imgs, 0);
+      dialog()!.removeAttribute('open');
+      dialog()!.dispatchEvent(new Event('close'));
+      expect(dialog()).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('devuelve el foco al disparador tras cerrar con Escape', async () => {
+      const trigger = document.createElement('button');
+      document.body.append(trigger);
+      trigger.focus();
+      openLightbox(imgs, 0);
+      expect(document.activeElement).not.toBe(trigger);
+      key('Escape');
+      await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+      expect(dialog()).toBeNull();
+    });
   });
 });
