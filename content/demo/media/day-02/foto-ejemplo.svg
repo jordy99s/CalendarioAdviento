@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Foto de ejemplo">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5e9"/><stop offset="1" stop-color="#e8b4b8"/></linearGradient>
+<linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8b4b8"/><stop offset="0.55" stop-color="#fff5e9"/><stop offset="1" stop-color="#c7435d"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<rect x="70" y="40" width="660" height="520" rx="6" fill="#fffbf5" stroke="#d4af77" stroke-width="2"/>
+<rect x="100" y="70" width="600" height="400" fill="url(#ph)"/>
+<path d="M400 360c-52-36-84-62-84-96 0-24 18-42 42-42 18 0 34 10 42 26 8-16 24-26 42-26 24 0 42 18 42 42 0 34-32 60-84 96z" fill="#fffbf5" fill-opacity=".7"/>
+<text x="400" y="510" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#782d45">Foto de ejemplo — reemplázala</text>
+<text x="400" y="538" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#6e4452">Imagen de ejemplo</text>
+</svg>

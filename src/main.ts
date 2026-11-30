@@ -68,7 +68,10 @@ async function boot(): Promise<void> {
   const app = createApp(root, { config, manifest, store });
   // Primera visita: la bienvenida sustituye la entrada actual, así "Atrás" no cae en un calendario sin introducción.
   if (!store.get().introSeen) app.navigate('welcome', { replace: true });
-  // T10 añade aquí el simulador de desarrollo (import dinámico protegido por import.meta.env.DEV).
+  // Simulador de desarrollo: Rollup elimina esta rama (y el módulo) en producción.
+  if (import.meta.env.DEV) {
+    import('./dev/sim-panel').then((m) => m.mountSimPanel(app)).catch(() => {});
+  }
 }
 
 void boot();

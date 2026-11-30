@@ -1,0 +1,13 @@
+{
+  "day": 5,
+  "published": true,
+  "title": "[Demo] Texto con formato",
+  "subtitle": "Contenido de demostración",
+  "preview": "[Demo] Prueba de negrita, cursiva y listas.",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Este bloque de ejemplo muestra el formato disponible: **negrita**, *cursiva* y listas.\n\n- Primer elemento de ejemplo\n- Segundo elemento de ejemplo\n- Tercer elemento de ejemplo\n\nReemplaza todo esto por tu propio texto."
+    }
+  ]
+}

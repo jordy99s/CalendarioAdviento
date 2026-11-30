@@ -1,0 +1,20 @@
+{
+  "day": 3,
+  "published": true,
+  "title": "[Demo] Un video de ejemplo",
+  "subtitle": "Contenido de demostración",
+  "preview": "[Demo] Video de YouTube y una dedicatoria de relleno.",
+  "blocks": [
+    {
+      "type": "youtube",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "title": "Video de ejemplo",
+      "caption": "[Pie del video de ejemplo]"
+    },
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "[Una dedicatoria corta, de ejemplo]"
+    }
+  ]
+}

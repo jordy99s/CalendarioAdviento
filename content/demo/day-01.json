@@ -1,0 +1,16 @@
+{
+  "day": 1,
+  "published": true,
+  "title": "[Demo] Una carta de ejemplo",
+  "subtitle": "Contenido de demostración",
+  "cover": "media/day-01/portada.svg",
+  "preview": "[Demo] Texto provisional para probar la tarjeta de un día.",
+  "blocks": [
+    {
+      "type": "letter",
+      "greeting": "[Saludo]",
+      "content": "Este es un párrafo de ejemplo para ver cómo se lee una carta dentro de la sorpresa. Reemplázalo por tus propias palabras.\n\nAquí va un segundo párrafo genérico. Sirve para comprobar el ritmo, el espaciado y la tipografía del papel.\n\nY un último párrafo corto para cerrar la carta antes de la firma.",
+      "signature": "[Tu firma]"
+    }
+  ]
+}

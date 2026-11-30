@@ -1,0 +1,19 @@
+{
+  "day": 6,
+  "published": true,
+  "title": "[Demo] Una nota de voz de ejemplo",
+  "subtitle": "Contenido de demostración",
+  "preview": "[Demo] Audio de prueba y texto de relleno.",
+  "blocks": [
+    {
+      "type": "audio",
+      "src": "media/day-06/nota-de-voz-demo.wav",
+      "title": "Nota de voz de ejemplo",
+      "caption": "[Pie del audio de ejemplo]"
+    },
+    {
+      "type": "text",
+      "content": "Este audio es una melodía de prueba generada por el proyecto. Cámbialo por tu propia nota de voz."
+    }
+  ]
+}

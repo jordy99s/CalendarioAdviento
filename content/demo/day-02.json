@@ -1,0 +1,19 @@
+{
+  "day": 2,
+  "published": true,
+  "title": "[Demo] Una foto de ejemplo",
+  "subtitle": "Contenido de demostración",
+  "preview": "[Demo] Imagen y texto de relleno.",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "media/day-02/foto-ejemplo.svg",
+      "alt": "Marco de foto de ejemplo",
+      "caption": "[Pie de foto de ejemplo]"
+    },
+    {
+      "type": "text",
+      "content": "Este texto es solo de relleno. Sustituye la imagen y este párrafo por tu propio contenido cuando lo tengas listo."
+    }
+  ]
+}

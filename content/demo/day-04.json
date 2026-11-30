@@ -1,0 +1,24 @@
+{
+  "day": 4,
+  "published": true,
+  "title": "[Demo] Una galería de ejemplo",
+  "subtitle": "Contenido de demostración",
+  "preview": "[Demo] Cuatro imágenes de relleno y una cita.",
+  "blocks": [
+    {
+      "type": "gallery",
+      "caption": "[Pie de galería de ejemplo]",
+      "images": [
+        { "src": "media/day-04/recuerdo-1.svg", "alt": "Foto de ejemplo 1", "caption": "[Recuerdo 1]" },
+        { "src": "media/day-04/recuerdo-2.svg", "alt": "Foto de ejemplo 2", "caption": "[Recuerdo 2]" },
+        { "src": "media/day-04/recuerdo-3.svg", "alt": "Foto de ejemplo 3", "caption": "[Recuerdo 3]" },
+        { "src": "media/day-04/recuerdo-4.svg", "alt": "Foto de ejemplo 4", "caption": "[Recuerdo 4]" }
+      ]
+    },
+    {
+      "type": "quote",
+      "text": "[Una frase de ejemplo para destacar]",
+      "author": "[Autor]"
+    }
+  ]
+}

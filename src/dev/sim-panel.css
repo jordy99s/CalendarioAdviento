@@ -1,0 +1,161 @@
+/* Panel de simulación (solo desarrollo). Oscuro y compacto para distinguirlo de la app. */
+.nd-sim {
+  position: fixed;
+  left: var(--space-3, 12px);
+  bottom: var(--space-3, 12px);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+  max-width: min(360px, calc(100vw - 24px));
+  font: 13px/1.35 var(--font-body, system-ui, sans-serif);
+  color: var(--blush, #f8e1e7);
+}
+
+.nd-sim__toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-4, 16px);
+  border: 1px solid var(--gold, #d4af77);
+  border-radius: 999px;
+  background: var(--ink, #4a1f2d);
+  color: var(--cream, #fff5e9);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-lift, 0 8px 24px rgb(0 0 0 / 0.3));
+}
+
+.nd-sim__body {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: var(--space-3, 12px);
+  border: 1px solid var(--gold, #d4af77);
+  border-radius: var(--radius-m, 14px);
+  background: color-mix(in srgb, var(--ink, #4a1f2d) 96%, black);
+  box-shadow: var(--shadow-lift, 0 8px 24px rgb(0 0 0 / 0.3));
+}
+
+.nd-sim__body[hidden] {
+  display: none;
+}
+
+.nd-sim__section + .nd-sim__section {
+  margin-top: var(--space-3, 12px);
+  padding-top: var(--space-3, 12px);
+  border-top: 1px solid rgb(248 225 231 / 0.18);
+}
+
+.nd-sim__h {
+  margin: 0 0 var(--space-2, 8px);
+  font: 700 11px/1.2 var(--font-body, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-light, #f3ddb0);
+}
+
+.nd-sim__clock {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--cream, #fff5e9);
+}
+
+.nd-sim__clock.is-simulated {
+  color: var(--gold-light, #f3ddb0);
+}
+
+.nd-sim__tz {
+  display: block;
+  margin-bottom: var(--space-2, 8px);
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.nd-sim__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+  margin-top: var(--space-2, 8px);
+}
+
+.nd-sim__btn {
+  min-height: 44px;
+  padding: 0 var(--space-3, 12px);
+  border: 1px solid rgb(248 225 231 / 0.4);
+  border-radius: var(--radius-s, 8px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nd-sim__btn:hover,
+.nd-sim__toggle:hover {
+  background: rgb(248 225 231 / 0.14);
+}
+
+.nd-sim__btn.is-on {
+  border-color: var(--gold, #d4af77);
+  background: var(--wine, #782d45);
+  color: var(--cream, #fff5e9);
+}
+
+.nd-sim__input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 var(--space-2, 8px);
+  border: 1px solid rgb(248 225 231 / 0.4);
+  border-radius: var(--radius-s, 8px);
+  background: var(--cream, #fff5e9);
+  color: var(--ink, #4a1f2d);
+  font: inherit;
+}
+
+.nd-sim__num {
+  width: 72px;
+}
+
+.nd-sim__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.nd-sim__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.nd-sim :focus-visible {
+  outline: 2px solid var(--gold, #d4af77);
+  outline-offset: 2px;
+}
+
+/* Vista móvil: #app limitado a 390 px dentro de un marco de teléfono. */
+body.nd-sim-mobile {
+  background: #1d0d14;
+}
+
+body.nd-sim-mobile #app {
+  box-sizing: border-box;
+  width: 390px;
+  max-width: 100%;
+  min-height: calc(100vh - 32px);
+  margin: 16px auto;
+  overflow-x: hidden;
+  border: 10px solid #0e0509;
+  border-radius: 36px;
+  box-shadow: 0 0 0 2px #5b3a46, 0 24px 60px rgb(0 0 0 / 0.5);
+  background: var(--cream, #fff5e9);
+}
