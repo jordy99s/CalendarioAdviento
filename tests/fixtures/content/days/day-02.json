@@ -1,0 +1,13 @@
+{
+  "day": 2,
+  "published": true,
+  "title": "Un mensaje de prueba",
+  "subtitle": "Fixture E2E",
+  "preview": "Texto de prueba del día dos.",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Contenido secreto del día dos."
+    }
+  ]
+}

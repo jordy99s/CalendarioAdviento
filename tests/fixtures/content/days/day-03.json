@@ -1,0 +1,15 @@
+{
+  "day": 3,
+  "published": true,
+  "title": "Un video de prueba",
+  "subtitle": "Fixture E2E",
+  "preview": "Video de YouTube de prueba.",
+  "blocks": [
+    {
+      "type": "youtube",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "title": "Video de prueba",
+      "caption": "Pie del video de prueba"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+# Pruebas y despliegue a GitHub Pages.
+#
+# REQUISITO ÚNICO (una sola vez): en el repositorio, Settings -> Pages -> Build and deployment ->
+# Source debe estar en "GitHub Actions". Sin eso el job `deploy` falla.
+#
+# El cron de las 06:05 UTC equivale a las 00:05 en Managua (UTC-6, sin horario de verano):
+# redespliega cada noche para que aparezcan los días que acaban de desbloquearse.
+name: Pruebas y despliegue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '5 6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run validate:content
+      - run: npm run typecheck
+      - run: npm test
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      - name: Subir el informe de Playwright si fallan las E2E
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - run: npm run build
+      - run: npm run verify:dist
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

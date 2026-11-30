@@ -1,0 +1,71 @@
+{
+  "id": "e2e",
+  "title": "Nuestro diciembre",
+  "subtitle": "Una pequeña sorpresa para cada día de diciembre",
+  "herName": "mi amor",
+  "signature": "[Tu firma]",
+  "year": 2026,
+  "month": 12,
+  "startDay": 1,
+  "endDay": 24,
+  "enableDay25": false,
+  "timezone": "America/Managua",
+  "unlockTime": "00:00",
+  "order": "chronological",
+  "buildLookaheadDays": 1,
+  "welcome": {
+    "title": "Nuestro diciembre",
+    "subtitle": "24 días, 24 pequeñas razones para recordarte lo especial que eres para mí.",
+    "paragraphs": [
+      "Cada día de diciembre encontrarás una pequeña sorpresa que he preparado pensando en ti. Algunas serán recuerdos, otras palabras que quizás no te digo lo suficiente, y otras simplemente pequeños motivos para hacerte sonreír.",
+      "Espero que disfrutes descubriéndolas tanto como yo disfruto preparándolas para ti."
+    ],
+    "signoff": "Con todo mi amor.",
+    "button": "Comenzar nuestra historia"
+  },
+  "messages": {
+    "locked": [
+      "Un poquito de paciencia, mi amor.",
+      "Las cosas bonitas también merecen ser esperadas.",
+      "Todavía no es momento de descubrir esta sorpresa.",
+      "Prometo que la espera valdrá la pena."
+    ],
+    "pending": [
+      "Estoy preparando algo especial para ti. Vuelve un poquito más tarde."
+    ],
+    "available": [
+      "¡Ábreme, amor!"
+    ],
+    "secondary": [
+      "Cada día de diciembre es una excusa más para pensar en ti.",
+      "Lo mejor de este diciembre es compartirlo contigo.",
+      "Hoy también te elijo a ti."
+    ],
+    "beforeStart": "Nuestro diciembre está a punto de comenzar…",
+    "afterEnd": "Diciembre terminó, pero cada sorpresa sigue aquí para ti.",
+    "allOpened": {
+      "title": "Descubriste todas nuestras sorpresas",
+      "message": "[Escribe aquí tu mensaje final]"
+    },
+    "christmas": "¡Feliz Navidad, mi amor!"
+  },
+  "music": {
+    "src": null,
+    "title": ""
+  },
+  "effects": {
+    "snow": true,
+    "lights": true,
+    "particles": true
+  },
+  "theme": {
+    "colors": {
+      "rose": "#E8B4B8",
+      "blush": "#F8E1E7",
+      "wine": "#782D45",
+      "red": "#C7435D",
+      "cream": "#FFF5E9",
+      "gold": "#D4AF77"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "day": 1,
+  "published": true,
+  "title": "Una carta de prueba",
+  "subtitle": "Fixture E2E",
+  "cover": "media/day-01/cover.svg",
+  "preview": "Texto de prueba del día uno.",
+  "blocks": [
+    {
+      "type": "letter",
+      "greeting": "Hola",
+      "content": "Primer párrafo de la carta de prueba.\n\nSegundo párrafo de la carta de prueba.",
+      "signature": "Firma de prueba"
+    }
+  ]
+}
