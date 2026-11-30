@@ -12,7 +12,7 @@ import {
   selectDaysForBuild,
   validateContentDir,
 } from '../../tools/content/pipeline';
-import type { DayContent } from '../../src/content/types';
+import type { CalendarConfig, DayContent } from '../../src/content/types';
 import { baseConfig, img, makeContentDir, makeDay, mkTmp, writeFile, writeJson } from '../helpers/content-fixture';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
@@ -218,6 +218,14 @@ describe('emitContent', () => {
   });
 });
 
+/** Calendario de prueba con los textos provisionales ya reemplazados. */
+function filledConfig(): CalendarConfig {
+  const c = baseConfig();
+  c.signature = 'Con amor.';
+  c.messages.allOpened.message = 'Gracias por cada día.';
+  return c;
+}
+
 describe('validateContentDir', () => {
   test('reports file name mismatch and missing media', () => {
     const contentDir = makeContentDir(tmp(), [makeDay(1, { blocks: [img('media/day-01/falta.jpg')] })]);
@@ -242,9 +250,25 @@ describe('validateContentDir', () => {
     expect(warnings.some((w) => w.includes('messages.allOpened.message'))).toBe(true);
   });
 
+  test('placeholders + algún día publicado → error; borrador o sin días → solo aviso; sin placeholders → sin error', () => {
+    const published = makeContentDir(tmp(), [makeDay(1)]);
+    const r = validateContentDir(published);
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toContain('calendar.json tiene textos provisionales');
+    expect(r.errors[0]).toContain('signature');
+    expect(r.errors[0]).toContain('messages.allOpened.message');
+    expect(r.errors[0]).toContain('reemplázalos antes de publicar sorpresas');
+
+    const draftOnly = validateContentDir(makeContentDir(tmp(), [makeDay(1, { published: false })]));
+    expect(draftOnly.errors).toEqual([]);
+    expect(draftOnly.warnings.some((w) => w.includes('signature'))).toBe(true);
+
+    expect(validateContentDir(makeContentDir(tmp(), [makeDay(1)], filledConfig())).errors).toEqual([]);
+  });
+
   test('existing media passes; extra mediaDirs are honoured; invalid calendar is an error', () => {
     const root = tmp();
-    const contentDir = makeContentDir(root, [makeDay(1, { blocks: [img('media/day-01/a.jpg')] })]);
+    const contentDir = makeContentDir(root, [makeDay(1, { blocks: [img('media/day-01/a.jpg')] })], filledConfig());
     expect(validateContentDir(contentDir).errors).toContain('media/day-01/a.jpg no existe');
     const extra = path.join(root, 'extra-media');
     writeFile(path.join(extra, 'day-01/a.jpg'), 'A');

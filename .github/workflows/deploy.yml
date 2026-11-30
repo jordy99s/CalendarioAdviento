@@ -4,7 +4,7 @@
 # Source debe estar en "GitHub Actions". Sin eso el job `deploy` falla.
 #
 # El cron de las 06:05 UTC equivale a las 00:05 en Managua (UTC-6, sin horario de verano):
-# redespliega cada noche para que aparezcan los días que acaban de desbloquearse.
+# redespliega cada noche (sin E2E) para que aparezcan los días que acaban de desbloquearse.
 name: Pruebas y despliegue
 
 on:
@@ -16,8 +16,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -39,8 +37,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # La ejecución nocturna (cron) solo redespliega: se salta el navegador y las E2E.
+      - if: github.event_name != 'schedule'
+        run: npx playwright install --with-deps chromium
+      - if: github.event_name != 'schedule'
+        run: npm run test:e2e
 
       - name: Subir el informe de Playwright si fallan las E2E
         if: failure()
@@ -62,6 +63,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

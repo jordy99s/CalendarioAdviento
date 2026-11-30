@@ -168,6 +168,7 @@ export function validateContentDir(
   const mediaRoots = [path.join(contentDir, 'media'), ...(opts.mediaDirs ?? [])];
 
   let config: CalendarConfig | null = null;
+  let calPlaceholders: string[] = [];
   const calRaw = readJson(path.join(contentDir, 'calendar.json'));
   if (calRaw.error !== null) {
     errors.push(`calendar.json: ${calRaw.error}`);
@@ -175,8 +176,9 @@ export function validateContentDir(
     const r = validateCalendar(calRaw.value);
     if (!r.ok) errors.push(...r.errors.map((e) => `calendar.json: ${e}`));
     else config = r.value;
+    calPlaceholders = findPlaceholders(calRaw.value);
     warnings.push(
-      ...findPlaceholders(calRaw.value).map((p) => `calendar.json: ${p} todavía tiene un texto provisional entre corchetes`),
+      ...calPlaceholders.map((p) => `calendar.json: ${p} todavía tiene un texto provisional entre corchetes`),
     );
     if (config?.music.src && config.music.src.startsWith('media/') && !mediaExists(config.music.src, mediaRoots)) {
       errors.push(`${config.music.src} no existe`);
@@ -187,9 +189,11 @@ export function validateContentDir(
   const maxDay = config ? lastDay(config) : 25;
   const validDays = new Set(config ? calendarDays(config) : []);
   const seen = new Map<number, string>();
+  let anyPublished = false;
   for (const { file, day, errors: dayErrors } of loadDayFiles(dayDir, { maxDay })) {
     errors.push(...dayErrors);
     if (!day) continue;
+    if (day.published) anyPublished = true;
     const n = Number(DAY_FILE.exec(file)![1]);
     if (day.day !== n) errors.push(`${file}: el campo day (${day.day}) no coincide con el nombre del archivo`);
     if (config && !validDays.has(day.day)) errors.push(`${file}: el día ${day.day} no forma parte del calendario`);
@@ -207,6 +211,10 @@ export function validateContentDir(
       if (day.published) errors.push(`${m} no existe`);
       else warnings.push(`${m} no existe (${file} es un borrador)`);
     }
+  }
+  // Sin sorpresas publicadas los textos provisionales son solo un aviso; con una publicada, bloquean el despliegue.
+  if (anyPublished && calPlaceholders.length > 0) {
+    errors.push(`calendar.json tiene textos provisionales (${calPlaceholders.join(', ')}): reemplázalos antes de publicar sorpresas`);
   }
   return { errors: [...new Set(errors)], warnings };
 }
