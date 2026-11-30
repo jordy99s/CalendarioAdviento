@@ -8,7 +8,7 @@ export interface DaySummary {
   title?: string;
 }
 export type SaveResult =
-  | { ok: true; status: 'published' | 'draft'; moved: string[] }
+  | { ok: true; status: 'published' | 'draft'; moved: string[]; warnings: string[] }
   | { ok: false; errors: string[]; message?: string };
 
 export class ApiError extends Error {
@@ -72,8 +72,8 @@ export function createApi(): EditorApi {
     async saveDay(day, content) {
       const r = await request('PUT', `/day/${day}`, { body: JSON.stringify(content), type: 'application/json' });
       if (r.status === 200) {
-        const b = r.body as { status: 'published' | 'draft'; moved?: string[] };
-        return { ok: true, status: b.status, moved: b.moved ?? [] };
+        const b = r.body as { status: 'published' | 'draft'; moved?: string[]; warnings?: unknown[] };
+        return { ok: true, status: b.status, moved: b.moved ?? [], warnings: (b.warnings ?? []).map(String) };
       }
       const errors = (r.body as { errors?: unknown } | null)?.errors;
       if (r.status === 422 && Array.isArray(errors)) return { ok: false, errors: errors.map(String) };

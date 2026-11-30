@@ -272,9 +272,10 @@ async function start(target: HTMLElement): Promise<void> {
 
   async function save(): Promise<void> {
     if (busy) return;
+    // Borrador: se guarda aunque tenga avisos (el servidor aplica la misma regla). Publicar exige un día válido.
     const list = runValidation(false);
-    if (list.length > 0) {
-      toast(`No se guardó: hay ${list.length} ${list.length === 1 ? 'problema' : 'problemas'} por corregir.`, 'error');
+    if (content.published && list.length > 0) {
+      toast(`No se publicó: hay ${list.length} ${list.length === 1 ? 'problema' : 'problemas'} por corregir.`, 'error');
       return;
     }
     busy = true;
@@ -289,8 +290,13 @@ async function start(target: HTMLElement): Promise<void> {
       }
       baseline = snapshot();
       dirty = false;
-      showSummary('', []);
-      toast(result.status === 'published' ? `✓ Día ${day} publicado${result.moved.length ? ` (${result.moved.length} archivo(s) movidos a content/media)` : ''}.` : `✓ Borrador del día ${day} guardado.`);
+      const w = result.warnings;
+      if (w.length > 0) {
+        errors.set(groupErrors(w));
+        showSummary(result.status === 'draft' ? 'Borrador guardado con avisos (no impiden guardarlo, pero habrá que resolverlos para publicar):' : 'Publicado, pero revisa:', w);
+      } else showSummary('', []);
+      const note = w.length > 0 ? ` con ${w.length} ${w.length === 1 ? 'aviso' : 'avisos'}` : '';
+      toast(result.status === 'published' ? `✓ Día ${day} publicado${result.moved.length ? ` (${result.moved.length} archivo(s) movidos a content/media)` : ''}${note}.` : `✓ Borrador del día ${day} guardado${note}.`);
       await refreshList();
     } catch (e) {
       toast(`No se pudo guardar: ${(e as Error).message}`, 'error');

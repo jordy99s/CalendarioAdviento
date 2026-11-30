@@ -56,12 +56,73 @@ describe('dayFilePaths', () => {
 });
 
 describe('handleSaveDay', () => {
-  test('body inválido → 422 con errors', () => {
+  test('publicar con un body inválido → 422 con errors y no escribe nada', () => {
     const root = mkTmp();
-    const r = handleSaveDay(root, 3, { day: 3, published: false, title: '', blocks: [] });
+    const r = handleSaveDay(root, 3, { day: 3, published: true, title: '', blocks: [] });
     expect(r.status).toBe(422);
     expect((r.body as { errors: string[] }).errors.join('\n')).toContain('title');
     expect(fs.existsSync(dayFilePaths(root, 3).draft)).toBe(false);
+    expect(fs.existsSync(dayFilePaths(root, 3).published)).toBe(false);
+  });
+
+  test('borrador relajado: título vacío y YouTube inválido → 200 con warnings y se escribe en drafts/', () => {
+    const root = mkTmp();
+    const body = { day: 3, published: false, title: '', blocks: [{ type: 'youtube', url: 'no-es-youtube' }] };
+    const r = handleSaveDay(root, 3, body);
+    expect(r.status).toBe(200);
+    const warnings = (r.body as { warnings: string[] }).warnings.join('\n');
+    expect(warnings).toContain('title');
+    expect(warnings).toContain('blocks[0].url');
+    const p = dayFilePaths(root, 3);
+    expect(JSON.parse(fs.readFileSync(p.draft, 'utf8'))).toEqual(body);
+    expect(fs.existsSync(p.published)).toBe(false);
+    // el mismo cuerpo, publicado, sigue siendo estricto
+    const strict = handleSaveDay(root, 3, { ...body, published: true });
+    expect(strict.status).toBe(422);
+    expect(fs.existsSync(p.published)).toBe(false);
+    expect(fs.existsSync(p.draft)).toBe(true);
+  });
+
+  test('borrador: aun relajado exige día coincidente y blocks como lista', () => {
+    const root = mkTmp();
+    expect(handleSaveDay(root, 3, { day: 4, published: false, title: 'x', blocks: [] }).status).toBe(422);
+    expect(handleSaveDay(root, 3, { day: 3, published: false, title: 'x' }).status).toBe(422);
+    expect(handleSaveDay(root, 3, { day: 3, published: false, title: 'x', blocks: 'no' }).status).toBe(422);
+    expect(handleSaveDay(root, 3, [1, 2]).status).toBe(422);
+    expect(fs.existsSync(dayFilePaths(root, 3).draft)).toBe(false);
+  });
+
+  test('si falla el movimiento de la media: 500, el borrador queda intacto y no se escribe el publicado', () => {
+    const root = mkTmp();
+    const p = dayFilePaths(root, 3);
+    const draft = day(3, { cover: 'media/day-03/a.jpg' });
+    expect(handleSaveDay(root, 3, draft).status).toBe(200);
+    writeFile(path.join(p.draftMedia, 'a.jpg'), 'AAA');
+    // el destino es un directorio: ni renombrar ni copiar encima puede funcionar
+    fs.mkdirSync(path.join(p.publishedMedia, 'a.jpg'), { recursive: true });
+    const r = handleSaveDay(root, 3, { ...draft, published: true });
+    expect(r.status).toBe(500);
+    expect(fs.existsSync(p.published)).toBe(false);
+    expect(fs.existsSync(p.draft)).toBe(true);
+    expect(fs.readFileSync(path.join(p.draftMedia, 'a.jpg'), 'utf8')).toBe('AAA');
+  });
+
+  test('publicar con media referenciada que no existe en ningún sitio → 200 con aviso', () => {
+    const root = mkTmp();
+    const r = handleSaveDay(root, 3, day(3, { published: true, cover: 'media/day-03/falta.jpg' }));
+    expect(r.status).toBe(200);
+    const warnings = (r.body as { warnings: string[] }).warnings;
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('media/day-03/falta.jpg');
+    expect(fs.existsSync(dayFilePaths(root, 3).published)).toBe(true);
+  });
+
+  test('publicar sin problemas de media → warnings vacío (también si ya está en content/media)', () => {
+    const root = mkTmp();
+    const p = dayFilePaths(root, 3);
+    writeFile(path.join(p.publishedMedia, 'a.jpg'));
+    const r = handleSaveDay(root, 3, day(3, { published: true, cover: 'media/day-03/a.jpg' }));
+    expect((r.body as { warnings: string[] }).warnings).toEqual([]);
   });
 
   test('day del body distinto del de la URL → 422', () => {

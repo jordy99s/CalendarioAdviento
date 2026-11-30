@@ -115,21 +115,46 @@ function mediaReferences(value: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
-/** Mueve de drafts/media/day-XX/ a content/media/day-XX/ lo que el día referencia. */
-function promoteMedia(root: string, day: number, content: unknown): string[] {
+/**
+ * Prepara la publicación de la media del día: lo referenciado que sigue en drafts/media/day-XX/ se
+ * moverá a content/media/day-XX/. Lo referenciado que no existe en ninguno de los dos sitios es un aviso.
+ */
+function planMedia(root: string, day: number, content: unknown): { moves: Array<{ ref: string; from: string; to: string }>; warnings: string[] } {
   const p = dayFilePaths(root, day);
   const prefix = `media/day-${pad(day)}/`;
-  const moved: string[] = [];
+  const moves: Array<{ ref: string; from: string; to: string }> = [];
+  const warnings: string[] = [];
   for (const ref of mediaReferences(content)) {
     if (!ref.startsWith(prefix)) continue;
     const name = ref.slice(prefix.length);
     const from = safeJoin(p.draftMedia, name);
     const to = safeJoin(p.publishedMedia, name);
-    if (!from || !to || !isFile(from)) continue;
-    moveFile(from, to);
-    moved.push(ref);
+    if (!from || !to) continue;
+    if (isFile(from)) moves.push({ ref, from, to });
+    else if (!isFile(to)) warnings.push(`Falta el archivo ${ref}: no existe en drafts/media ni en content/media.`);
   }
-  return moved;
+  return { moves, warnings };
+}
+
+/** Ejecuta los movimientos; si uno falla deshace los ya hechos (mejor esfuerzo) y relanza el error. */
+function runMoves(moves: Array<{ ref: string; from: string; to: string }>): string[] {
+  const done: Array<{ from: string; to: string }> = [];
+  try {
+    for (const m of moves) {
+      moveFile(m.from, m.to);
+      done.push(m);
+    }
+  } catch (e) {
+    for (const m of done.reverse()) {
+      try {
+        moveFile(m.to, m.from);
+      } catch {
+        /* sin más recurso: el archivo queda en content/media */
+      }
+    }
+    throw e;
+  }
+  return moves.map((m) => m.ref);
 }
 
 export function handleListDays(root: string): Array<{ day: number; status: DayStatus; title?: string }> {
@@ -158,22 +183,46 @@ export function handleGetDay(root: string, day: number): HandlerResult {
   return { status: 200, body: { status, content: parsed.value } };
 }
 
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Guarda un día.
+ *  - Borrador (`published: false`): validación relajada. Basta con un día que coincida con la URL y un
+ *    objeto con `blocks` como lista; lo que `validateDay` objetaría se devuelve como `warnings` y el borrador se guarda igual.
+ *  - Publicado (cualquier otro valor): validación estricta (422 con `errors`). Orden: primero se mueve la
+ *    media, luego se escribe el JSON y por último se borra el borrador; si un movimiento falla → 500 y el borrador queda intacto.
+ */
 export function handleSaveDay(root: string, day: number, body: unknown): HandlerResult {
   if (!validDay(day)) return badDay();
   const result = validateDay(body, { expectedDay: day, maxDay: MAX_DAY });
+  const p = dayFilePaths(root, day);
+
+  if (isObject(body) && body.published === false) {
+    const hard: string[] = [];
+    if (body.day !== day) hard.push(`day: es ${String(body.day)} pero el archivo corresponde al día ${day}`);
+    if (!Array.isArray(body.blocks)) hard.push('blocks: debe ser una lista de bloques');
+    if (hard.length > 0) return { status: 422, body: { errors: hard } };
+    writeJsonFile(p.draft, body);
+    removeFile(p.published);
+    return { status: 200, body: { ok: true, status: 'draft', moved: [], warnings: result.ok ? [] : result.errors } };
+  }
+
   if (!result.ok) return { status: 422, body: { errors: result.errors } };
   const content = result.value;
-  const p = dayFilePaths(root, day);
-  let moved: string[] = [];
-  if (content.published) {
-    writeJsonFile(p.published, content);
-    removeFile(p.draft);
-    moved = promoteMedia(root, day, content);
-  } else {
-    writeJsonFile(p.draft, content);
-    removeFile(p.published);
+  const plan = planMedia(root, day, content);
+  let moved: string[];
+  try {
+    moved = runMoves(plan.moves);
+  } catch (e) {
+    return { status: 500, body: { error: `No se pudo mover la multimedia a content/media (el borrador sigue intacto): ${(e as Error).message}` } };
   }
-  return { status: 200, body: { ok: true, status: content.published ? 'published' : 'draft', moved, warnings: result.warnings } };
+  try {
+    writeJsonFile(p.published, content);
+  } catch (e) {
+    return { status: 500, body: { error: `No se pudo escribir el día publicado: ${(e as Error).message}` } };
+  }
+  removeFile(p.draft);
+  return { status: 200, body: { ok: true, status: 'published', moved, warnings: plan.warnings } };
 }
 
 export function handleDeleteDay(root: string, day: number): HandlerResult {
@@ -364,9 +413,14 @@ export function editorPlugin(opts: { root?: string } = {}): Plugin {
     configureServer(server) {
       const root = path.resolve(opts.root ?? server.config.root);
 
-      // El plugin de contenido recarga toda la página cuando cambia content/**. El editor escribe
-      // ahí al publicar o subir media; sin esto perdería el formulario. Se omite la recarga
-      // que provoca una escritura propia (la vigilancia de archivos reacciona en unos ms).
+      // Ventana de silencio de 1,5 s para el "full-reload" de Vite.
+      // Por qué: el plugin de contenido (nd-content) vigila content/** y recarga TODAS las pestañas cuando algo
+      // cambia. El editor escribe ahí al publicar o al subir media a un día publicado; sin esto, cada
+      // guardado recargaría la página del editor y se perdería el formulario en curso.
+      // Cómo: tras cada escritura propia (onWrite) se descarta cualquier "full-reload" durante 1,5 s, tiempo de
+      // sobra para que el vigilante de archivos (chokidar) reaccione.
+      // Coste asumido: se descarta CUALQUIER full-reload de esa ventana, no solo el provocado por el editor, y
+      // la pestaña de la app principal no se recarga sola justo después de publicar (hay que refrescarla a mano).
       let quietUntil = 0;
       const ws = server.ws as unknown as { send: (...args: unknown[]) => void };
       const send = ws.send.bind(server.ws);
