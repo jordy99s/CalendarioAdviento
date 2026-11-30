@@ -1,0 +1,21 @@
+/** Etiquetas menores de la interfaz. El resto del texto vive en content/calendar.json. */
+export const ui = {
+  close: 'Cerrar',
+  album: 'Nuestro álbum',
+  calendar: 'Calendario',
+  next: 'Siguiente',
+  prev: 'Anterior',
+  retry: 'Reintentar',
+  loading: 'Cargando…',
+  musicOn: 'Activar música',
+  musicOff: 'Silenciar música',
+  replayIntro: 'Ver la introducción',
+  effectsOn: 'Activar efectos',
+  effectsOff: 'Reducir efectos',
+  storageWarning: 'Tu navegador no permite guardar el progreso; se perderá al cerrar esta pestaña.',
+  openYouTube: 'Ver en YouTube',
+  unlocksIn: 'Se abre en',
+  discovered: 'Descubierto el',
+  loadError: 'No pude cargar esta sorpresa.',
+  emptyAlbum: 'Aquí aparecerán los recuerdos que vayas descubriendo.',
+} as const;

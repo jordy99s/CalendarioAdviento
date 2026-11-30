@@ -1,0 +1,78 @@
+/*
+ * Tokens de diseño — "papelería de invierno".
+ * Los seis colores de marca (--rose … --gold) los sobrescribe theme.ts desde
+ * content/calendar.json; los valores de aquí son el respaldo.
+ * Contraste: --gold y --rose son solo decorativos. El texto sobre crema usa --ink o --wine.
+ */
+:root {
+  /* Marca */
+  --rose: #e8b4b8;
+  --blush: #f8e1e7;
+  --wine: #782d45;
+  --red: #c7435d;
+  --cream: #fff5e9;
+  --gold: #d4af77;
+
+  /* Tinta y papel */
+  --ink: #4a1f2d;
+  --ink-soft: #6e4452;
+  --gold-deep: #a8834a;
+  --paper: #fffbf5;
+
+  /* Lámina dorada */
+  --gold-light: #f3ddb0;
+  --gold-dark: #b8935a;
+  --foil: linear-gradient(135deg, #d4af77 0%, #f3ddb0 48%, #b8935a 100%);
+  --foil-text: linear-gradient(135deg, #8d6a35 0%, #bf9a5a 48%, #96723a 100%);
+  --foil-line: linear-gradient(90deg, transparent, #b8935a 18%, #f3ddb0 50%, #b8935a 82%, transparent);
+
+  /* Sello de cera */
+  --wax: radial-gradient(circle at 34% 28%, #d9586f 0%, #c7435d 34%, #782d45 100%);
+
+  /* Sombras y formas */
+  --shadow-paper: 0 1px 2px rgb(74 31 45 / 0.08), 0 8px 24px -12px rgb(74 31 45 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(74 31 45 / 0.1), 0 18px 32px -14px rgb(74 31 45 / 0.35);
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+
+  /* Espaciado (4 · 8 · 12 · 16 · 24 · 32 · 48 · 64) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Tipografía */
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+
+  /* Movimiento */
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --dur-1: 150ms;
+  --dur-2: 300ms;
+  --dur-3: 600ms;
+
+  /* Medidas de estructura */
+  --tap: 44px;
+  --dock-h: 72px;
+}
+
+/* Menos movimiento: preferencia del sistema o preferencia propia ("Reducir efectos"). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+  }
+}
+
+html[data-effects='off'] {
+  --dur-1: 1ms;
+  --dur-2: 1ms;
+  --dur-3: 1ms;
+}

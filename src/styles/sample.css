@@ -1,0 +1,108 @@
+/* TEMPORAL (Tarea 6): estilos de la página de muestra. La Tarea 8 lo elimina junto con la muestra de main.ts. */
+
+.sample {
+  padding-top: calc(var(--space-8) + var(--space-5));
+  padding-bottom: var(--space-8);
+}
+
+.sample__hero {
+  text-align: center;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+
+.sample__hero .rule {
+  width: min(100%, 320px);
+}
+
+.sample__hero .subtitle {
+  max-width: 24ch;
+}
+
+.sample__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding-top: calc(var(--space-7) + var(--space-3));
+  text-align: center;
+}
+
+.sample__card .seal {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -48%;
+}
+
+.sample__card p {
+  max-width: 34ch;
+  margin: 0;
+}
+
+.sample__sign {
+  margin-top: var(--space-2);
+}
+
+.sample__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sample__tile {
+  position: relative;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  aspect-ratio: 1 / 1;
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.7),
+    var(--shadow-paper);
+  color: var(--wine);
+  cursor: pointer;
+}
+
+.sample__tile b {
+  font-size: 2.3rem;
+}
+
+.sample__tile--locked {
+  background: var(--blush);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.sample__tile--locked b {
+  color: var(--ink-soft);
+}
+
+.sample__tile--open {
+  background: linear-gradient(160deg, var(--paper), var(--blush));
+}
+
+.sample__tile .icon {
+  color: var(--wine);
+}
+
+@media (min-width: 600px) {
+  .sample__grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .sample__hero {
+    gap: var(--space-5);
+  }
+}

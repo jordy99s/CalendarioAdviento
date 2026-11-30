@@ -1,0 +1,192 @@
+/* Estructura y piezas de papelería: contenedor, tarjeta, filete, sello, navegación inferior. */
+
+#app {
+  position: relative;
+  z-index: 1; /* por encima de la nieve (z-index:0) */
+}
+
+.container {
+  width: min(100% - 2 * var(--space-4), 1080px);
+  margin-inline: auto;
+}
+
+.stack > * + * {
+  margin-block-start: var(--space-4);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Con navegación inferior, deja sitio para que no tape el final de la página. */
+.has-dock #app {
+  padding-bottom: calc(var(--dock-h) + var(--space-5));
+}
+
+/* ---------------------------------------------------------------- papel -- */
+
+/* Tarjeta de papelería: hoja crema con un doble filete dorado cosido por dentro. */
+.paper {
+  position: relative;
+  padding: var(--space-6) var(--space-5);
+  background: var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-paper);
+}
+
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(212 175 119 / 0.65);
+  border-radius: calc(var(--radius-m) - 5px);
+  pointer-events: none;
+}
+
+/* Filete dorado con un corazoncito al centro */
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--gold-deep);
+}
+
+.rule::before,
+.rule::after {
+  content: '';
+  flex: 1 1 0;
+  max-width: 120px;
+  height: 1px;
+  background: var(--foil-line);
+}
+
+/* Sello de cera: gotas irregulares, anillo hundido y corazón en relieve. */
+.seal {
+  --size: 64px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  background: var(--wax);
+  border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%;
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.3),
+    inset 0 -3px 6px rgb(0 0 0 / 0.32),
+    0 2px 3px rgb(74 31 45 / 0.35),
+    0 10px 16px -8px rgb(74 31 45 / 0.55);
+}
+
+.seal::before {
+  content: '';
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.38),
+    0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.seal > .icon {
+  width: 42%;
+  height: 42%;
+  color: #b13a56;
+  filter: drop-shadow(0 1px 0 rgb(255 196 210 / 0.42)) drop-shadow(0 -1px 0 rgb(60 10 25 / 0.5));
+}
+
+.seal--lg {
+  --size: 84px;
+}
+
+/* ------------------------------------------------- navegación inferior -- */
+
+/* Anclada al borde inferior seguro (muesca del iPhone, barra de gestos de Android). */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.dock__inner {
+  pointer-events: auto;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: rgb(255 251 245 / 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.7),
+    var(--shadow-lift);
+}
+
+.dock__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-soft),
+    color var(--dur-2) var(--ease-soft);
+}
+
+.dock__item[aria-current='page'] {
+  background: var(--wine);
+  color: var(--cream);
+}
+
+/* ------------------------------------------------------- breakpoints -- */
+
+@media (min-width: 600px) {
+  .container {
+    width: min(100% - 2 * var(--space-6), 1080px);
+  }
+
+  .paper {
+    padding: var(--space-7) var(--space-7);
+  }
+
+  .seal {
+    --size: 72px;
+  }
+
+  .seal--lg {
+    --size: 96px;
+  }
+}
+
+@media (min-width: 960px) {
+  .container {
+    width: min(100% - 2 * var(--space-7), 1080px);
+  }
+
+  .dock {
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .dock__item {
+    padding-inline: var(--space-5);
+  }
+}

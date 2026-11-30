@@ -1,0 +1,234 @@
+/*
+ * Efectos decorativos: guirnalda de luces, nieve y partículas.
+ * Solo transform/opacity, pointer-events:none. Se apagan con la preferencia
+ * del sistema (prefers-reduced-motion) o la propia (html[data-effects="off"]).
+ */
+
+/* --------------------------------------------------------------- luces -- */
+
+.lights {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 56px;
+  overflow-x: clip; /* el halo de las bombillas de los extremos no genera scroll horizontal */
+  pointer-events: none;
+}
+
+.lights__wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+}
+
+.lights__wire path {
+  fill: none;
+  stroke: var(--wine);
+  stroke-opacity: 0.55;
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+
+.lights__bulb {
+  --bulb: #f6cf84;
+  --bulb-hi: #fff0c8;
+  --bulb-lo: #d9a24f;
+  --glow: 255 196 100;
+  position: absolute;
+  width: 14px;
+  height: 24px;
+  margin-left: -7px;
+  transform-origin: 50% 0;
+  animation: bulb-on 900ms var(--ease-soft) var(--on-delay, 0s) both;
+}
+
+.lights__bulb--1 {
+  --bulb: #fbe3b2;
+  --bulb-hi: #fffaf0;
+  --bulb-lo: #e3bd80;
+  --glow: 255 214 140;
+}
+
+.lights__bulb--2 {
+  --bulb: #f3b3a0;
+  --bulb-hi: #ffe8df;
+  --bulb-lo: #cf8068;
+  --glow: 255 170 140;
+}
+
+/* Casquillo */
+.lights__bulb::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 2px 2px 3px 3px;
+  background: linear-gradient(90deg, #6e4452, #4a1f2d 55%, #6e4452);
+}
+
+/* Cristal con brillo (drop-shadow) y parpadeo lento, desfasado en cada bombilla */
+.lights__bulb > i {
+  position: absolute;
+  inset: 5px 1px 0;
+  border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 9%, var(--bulb-hi) 24%, var(--bulb) 62%, var(--bulb-lo) 100%);
+  filter: drop-shadow(0 0 4px rgb(var(--glow) / 0.95)) drop-shadow(0 0 11px rgb(var(--glow) / 0.6));
+  animation: twinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+/* Halo cálido sobre el papel */
+.lights__bulb::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -6px 0 0 -27px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--glow) / 0.34), transparent 66%);
+  animation: twinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes bulb-on {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* --------------------------------------------------------------- nieve -- */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow__flake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  opacity: var(--o);
+  background: radial-gradient(circle at 40% 35%, #fff 0 34%, rgb(248 225 231 / 0.95) 62%, rgb(232 180 184 / 0.8) 100%);
+  box-shadow:
+    0 0 0 0.5px rgb(120 45 69 / 0.14),
+    0 1px 3px rgb(74 31 45 / 0.2);
+  will-change: transform;
+  animation: snowfall var(--dur) linear var(--delay) infinite;
+}
+
+/* Algún copo de lámina dorada entre los blancos */
+.snow__flake--gold {
+  background: radial-gradient(circle at 40% 35%, #fff4d8 0 24%, #d4af77 66%, #b8935a 100%);
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 112vh, 0);
+  }
+}
+
+/* ---------------------------------------------------------- partículas -- */
+
+/* Es un popover (capa superior) para verse también sobre un <dialog> modal. */
+.particles {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.particles__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  line-height: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 1px 2px rgb(74 31 45 / 0.28));
+}
+
+/* ------------------------------------------------------ menos movimiento -- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .snow,
+  .particles {
+    display: none !important;
+  }
+
+  .lights__bulb,
+  .lights__bulb > i,
+  .lights__bulb::after {
+    animation: none !important;
+  }
+}
+
+html[data-effects='off'] *,
+html[data-effects='off'] *::before,
+html[data-effects='off'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-effects='off'] .snow,
+html[data-effects='off'] .particles {
+  display: none !important;
+}
+
+/* Las luces se quedan encendidas, pero quietas. */
+html[data-effects='off'] .lights__bulb,
+html[data-effects='off'] .lights__bulb > i,
+html[data-effects='off'] .lights__bulb::after {
+  animation: none !important;
+}
