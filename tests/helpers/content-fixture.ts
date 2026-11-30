@@ -6,9 +6,9 @@ import type { Block, CalendarConfig, DayContent } from '../../src/content/types'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** The real content/calendar.json (placeholders included), as a typed object. */
+/** The test fixture calendar (tests/fixtures/content/calendar.json, placeholders included) - decoupled from the live content/calendar.json, as a typed object. */
 export function baseConfig(): CalendarConfig {
-  return JSON.parse(fs.readFileSync(path.join(REPO, 'content/calendar.json'), 'utf8')) as CalendarConfig;
+  return JSON.parse(fs.readFileSync(path.join(REPO, 'tests/fixtures/content/calendar.json'), 'utf8')) as CalendarConfig;
 }
 
 export function makeDay(day: number, over: Partial<DayContent> = {}): DayContent {

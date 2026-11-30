@@ -4,7 +4,7 @@ import type { CalendarConfig } from '../../src/content/types';
 import { clock } from '../../src/core/clock';
 import { countDiscovered, getDayState, orderedDays, totalDays, type StateContext } from '../../src/core/state';
 
-const base = JSON.parse(readFileSync('content/calendar.json', 'utf8')) as CalendarConfig;
+const base = JSON.parse(readFileSync('tests/fixtures/content/calendar.json', 'utf8')) as CalendarConfig;
 const cfg = (over: Partial<CalendarConfig> = {}): CalendarConfig => ({ ...base, ...over });
 const ctx = (now: string, published: number[], opened: number[], config = cfg()): StateContext => ({
   now: new Date(now),

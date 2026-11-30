@@ -14,7 +14,7 @@ import {
   zonedDateTimeToInstant,
 } from '../../src/core/time';
 
-const base = JSON.parse(readFileSync('content/calendar.json', 'utf8')) as CalendarConfig;
+const base = JSON.parse(readFileSync('tests/fixtures/content/calendar.json', 'utf8')) as CalendarConfig;
 const cfg = (over: Partial<CalendarConfig> = {}): CalendarConfig => ({ ...base, ...over });
 const d = (iso: string) => new Date(iso);
 

@@ -42,7 +42,7 @@ test('3. estados de las casillas y toast al tocar una bloqueada', async ({ page 
 });
 
 test('5. a medianoche, con la página abierta, el día nuevo se desbloquea sin recargar', async ({ page }) => {
-  await start(page, { time: '2026-12-03T23:59:55-06:00' });
+  await start(page, { time: '2026-12-03T23:59:40-06:00' });
   await expect(tile(page, 3)).toHaveClass(/tile--available/);
   await expect(tile(page, 4)).toHaveClass(/tile--locked/);
 

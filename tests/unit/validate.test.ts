@@ -4,7 +4,7 @@ import { blockSchemas } from '../../src/content/block-schema';
 import { findPlaceholders, validateCalendar, validateDay } from '../../src/content/validate';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const calendar = (): any => JSON.parse(readFileSync('content/calendar.json', 'utf8'));
+const calendar = (): any => JSON.parse(readFileSync('tests/fixtures/content/calendar.json', 'utf8'));
 
 // spec §11 example, media paths adapted to content/media
 const example = () => ({
@@ -134,7 +134,7 @@ describe('blockSchemas', () => {
 
 describe('validateCalendar', () => {
   it('accepts content/calendar.json', () => {
-    const r = validateCalendar(calendar());
+    const r = validateCalendar(JSON.parse(readFileSync('content/calendar.json', 'utf8')));
     expect(r.errors).toEqual([]);
     expect(r.ok).toBe(true);
   });

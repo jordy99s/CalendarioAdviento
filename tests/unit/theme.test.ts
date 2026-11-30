@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import calendar from '../../content/calendar.json';
+import calendar from '../fixtures/content/calendar.json';
 import type { CalendarConfig } from '../../src/content/types';
 import { applyEffectsPreference, applyTheme, effectsEnabled, prefersReducedMotion } from '../../src/ui/theme';
 import { burstParticles } from '../../src/ui/effects';
