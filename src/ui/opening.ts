@@ -22,6 +22,8 @@ export interface OpeningOptions {
   isFinal: boolean;
   /** Número del día; se dibuja en la etiqueta, el sello o la lámina de la caja. */
   day?: number;
+  /** `config.effects.particles`; con `false` no hay corazones ni destellos al abrir (por defecto sí). */
+  particles?: boolean;
 }
 
 interface Timing {
@@ -229,7 +231,7 @@ export async function playOpeningSequence(stage: HTMLElement, variant: TileVaria
     openVariant(variant, tile, t.open, add);
 
     // 3 · corazones y destellos justo cuando la caja cede
-    if (!skipped) {
+    if (!skipped && opts.particles !== false) {
       const burst = (): void => {
         if (skipped || !stage.isConnected) return;
         void burstParticles(frame.getBoundingClientRect(), {

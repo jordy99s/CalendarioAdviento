@@ -22,6 +22,17 @@ afterEach(() => {
 });
 
 describe('celebración final', () => {
+  it('con effects.particles en false no hay lluvia de corazones', () => {
+    const config = baseConfig();
+    config.effects.particles = false;
+    void showCelebration(config);
+    const dialog = document.querySelector('dialog.celebration')!;
+    expect(dialog.textContent).toContain(config.messages.allOpened.title);
+    expect(dialog.querySelector('.celebration__rain')).toBeNull();
+    expect(dialog.querySelectorAll('.celebration__heart')).toHaveLength(0);
+  });
+
+
   it('muestra el mensaje, la firma y un botón Cerrar que resuelve la promesa', async () => {
     const config = baseConfig();
     const done = showCelebration(config);

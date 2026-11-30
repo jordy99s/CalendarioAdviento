@@ -119,7 +119,7 @@ function runOpenDay(day: number, app: AppController, trigger: HTMLElement | null
       phase('stage');
       const stage = h('div', { class: 'opening-stage' });
       host.replaceChildren(stage);
-      const sequence = playOpeningSequence(stage, variant, { reducedMotion: reduce, isFinal, day }).catch(() => undefined);
+      const sequence = playOpeningSequence(stage, variant, { reducedMotion: reduce, isFinal, day, particles: config.effects.particles }).catch(() => undefined);
       const [, result] = await Promise.all([sequence, loading]);
       played = true;
       if (closed) return;

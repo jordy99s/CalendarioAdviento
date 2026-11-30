@@ -60,17 +60,30 @@ async function boot(): Promise<void> {
     return;
   }
 
-  const store = createProgressStore(config.id);
-  applyEffectsPreference(effectsEnabled(store.get().prefs));
-  store.registerVisit(); // una vez por carga; alimenta el mensaje secundario de la cabecera
+  let app: ReturnType<typeof createApp> | undefined;
+  try {
+    const store = createProgressStore(config.id);
+    applyEffectsPreference(effectsEnabled(store.get().prefs));
+    store.registerVisit(); // una vez por carga; alimenta el mensaje secundario de la cabecera
 
-  registerSurpriseHandlers(createSurpriseHandlers());
-  const app = createApp(root, { config, manifest, store });
-  // Primera visita: la bienvenida sustituye la entrada actual, así "Atrás" no cae en un calendario sin introducción.
-  if (!store.get().introSeen) app.navigate('welcome', { replace: true });
-  // Simulador de desarrollo: Rollup elimina esta rama (y el módulo) en producción.
-  if (import.meta.env.DEV) {
-    import('./dev/sim-panel').then((m) => m.mountSimPanel(app)).catch((e) => console.error('No se pudo cargar el simulador', e));
+    registerSurpriseHandlers(createSurpriseHandlers());
+    const created = createApp(root, { config, manifest, store });
+    app = created;
+    // Primera visita: la bienvenida sustituye la entrada actual, así "Atrás" no cae en un calendario sin introducción.
+    if (!store.get().introSeen) created.navigate('welcome', { replace: true });
+    // Simulador de desarrollo: Rollup elimina esta rama (y el módulo) en producción.
+    if (import.meta.env.DEV) {
+      import('./dev/sim-panel').then((m) => m.mountSimPanel(created)).catch((e) => console.error('No se pudo cargar el simulador', e));
+    }
+  } catch (e) {
+    if (import.meta.env.DEV) console.error('No se pudo iniciar la aplicación', e);
+    try {
+      app?.destroy();
+    } catch {
+      /* nada que limpiar */
+    }
+    registerSurpriseHandlers(null);
+    renderLoadError(root);
   }
 }
 

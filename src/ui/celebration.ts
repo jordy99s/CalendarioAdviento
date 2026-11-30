@@ -49,7 +49,7 @@ export function showCelebration(config: CalendarConfig): Promise<void> {
       h('p', { class: 'hand celebration__signature' }, config.signature),
       close,
     );
-    const body = h('div', { class: 'celebration__stage' }, rain(still), content);
+    const body = h('div', { class: 'celebration__stage' }, config.effects.particles ? rain(still) : null, content);
     const modal = openModal({
       label: ui.celebrationLabel,
       className: 'celebration',

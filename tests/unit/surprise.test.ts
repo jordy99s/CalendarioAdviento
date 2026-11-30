@@ -245,6 +245,13 @@ describe('secuencia de apertura', () => {
     expect(vi.mocked(burstParticles).mock.calls[0]![1]).toMatchObject({ count: 16 });
   });
 
+  it('con particles: false no lanza ninguna partícula', async () => {
+    const stage = document.createElement('div');
+    document.body.append(stage);
+    await playOpeningSequence(stage, 'gift', { reducedMotion: false, isFinal: false, day: 1, particles: false });
+    expect(burstParticles).not.toHaveBeenCalled();
+  });
+
   it('en el día final lanza 40 partículas doradas', async () => {
     const stage = document.createElement('div');
     document.body.append(stage);

@@ -99,6 +99,46 @@ describe('manifiesto fresco', () => {
   });
 });
 
+describe('manifiesto fresco: sondeo periódico', () => {
+  it('con un día desbloqueado sin publicar y la página visible, pide el manifiesto cada 5 minutos', async () => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    const app = mount(); // días 2 y 3 desbloqueados pero sin publicar
+    await vi.advanceTimersByTimeAsync(4 * 60_000);
+    expect(loadManifest).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(loadManifest).toHaveBeenCalledTimes(1);
+    expect(app.getManifest().days.map((d) => d.day)).toEqual([1, 2]);
+    await vi.advanceTimersByTimeAsync(4 * 60_000);
+    expect(loadManifest).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(loadManifest).toHaveBeenCalledTimes(2);
+  });
+
+  it('no sondea con la página oculta', async () => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    mount();
+    await vi.advanceTimersByTimeAsync(11 * 60_000);
+    expect(loadManifest).not.toHaveBeenCalled();
+  });
+
+  it('no sondea si no queda ningún día desbloqueado sin publicar', async () => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    vi.setSystemTime(new Date('2026-12-01T12:00:00Z')); // solo el día 1, que está publicado
+    mount();
+    await vi.advanceTimersByTimeAsync(11 * 60_000);
+    expect(loadManifest).not.toHaveBeenCalled();
+  });
+
+  it('ignora un manifiesto sin días cuando ya había días (404 transitorio)', async () => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    vi.mocked(loadManifest).mockResolvedValue(manifestOf());
+    const app = mount();
+    await vi.advanceTimersByTimeAsync(5 * 60_000 + 1000);
+    expect(loadManifest).toHaveBeenCalledTimes(1);
+    expect(app.getManifest().days.map((d) => d.day)).toEqual([1]);
+  });
+});
+
 describe('manifiesto fresco: desbloqueo poco después de abrir', () => {
   it('un desbloqueo 10 s después de montar también refresca (el límite de 60 s no lo bloquea)', async () => {
     vi.setSystemTime(new Date('2026-12-04T05:59:50Z'));
@@ -128,5 +168,21 @@ describe('progreso: rebote del corazón', () => {
     dialog.remove();
     p.update(4, 24);
     expect(p.el.classList.contains('progress--bump')).toBe(true);
+  });
+});
+
+describe('efectos de la configuración', () => {
+  it('effects.snow y effects.lights en false no montan nieve ni luces', () => {
+    config.effects = { snow: false, lights: false, particles: false };
+    location.hash = '#/';
+    mount();
+    expect(document.querySelector('.snow')).toBeNull();
+    expect(document.querySelector('.lights')).toBeNull();
+  });
+
+  it('con snow en true la nieve sí se monta', () => {
+    config.effects = { snow: true, lights: true, particles: true };
+    mount();
+    expect(document.querySelector('.snow')).not.toBeNull();
   });
 });

@@ -63,6 +63,8 @@ export interface AppDeps {
 
 /** El manifiesto se vuelve a pedir como mucho una vez por minuto. */
 const MANIFEST_THROTTLE_MS = 60_000;
+/** Mientras haya un día desbloqueado sin publicar, se vuelve a pedir el manifiesto como máximo cada 5 minutos. */
+const MANIFEST_POLL_MS = 5 * 60_000;
 
 export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   const { config, store } = deps;
@@ -278,15 +280,16 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   let fetchingManifest = false;
   let destroyed = false;
   /** `force` (desbloqueo) salta el límite de un minuto; la guarda contra solapes se mantiene. */
-  async function refreshManifest(force = false): Promise<void> {
+  async function refreshManifest(force = false, minGapMs = MANIFEST_THROTTLE_MS): Promise<void> {
     const at = Date.now();
     if (destroyed || fetchingManifest) return;
-    if (!force && at - lastManifestFetch < MANIFEST_THROTTLE_MS) return;
+    if (!force && at - lastManifestFetch < minGapMs) return;
     lastManifestFetch = at;
     fetchingManifest = true;
     try {
       const fresh = await loadManifest();
-      if (!destroyed) controller.setManifest(fresh);
+      // Un manifiesto vacío cuando ya había días suele ser un 404 transitorio del despliegue: se ignora.
+      if (!destroyed && !(fresh.days.length === 0 && manifest.days.length > 0)) controller.setManifest(fresh);
     } catch {
       /* sin red o JSON dañado: se conserva el manifiesto anterior */
     } finally {
@@ -298,11 +301,21 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   };
   document.addEventListener('visibilitychange', onVisible);
 
+  /** ¿Hay algún día ya desbloqueado cuya sorpresa aún no está publicada? */
+  function hasPendingDay(now: Date): boolean {
+    const ctx = stateContext(now);
+    return calendarDays(config).some((d) => getDayState(d, ctx) === 'pending');
+  }
+
   // --- planificador, almacenamiento y rutas --------------------------------------
   const stopScheduler = startScheduler({
     now: () => clock.now(),
     config,
-    onTick: (now) => view?.tick(now),
+    onTick: (now) => {
+      view?.tick(now);
+      if (document.visibilityState === 'hidden' || Date.now() - lastManifestFetch < MANIFEST_POLL_MS) return;
+      if (hasPendingDay(now)) void refreshManifest(false, MANIFEST_POLL_MS);
+    },
     onUnlock: (now) => {
       const before = new Set(view?.availableDays() ?? []);
       view?.update(now);
