@@ -98,7 +98,7 @@ Regla para el paralelismo: solo T1 modifica `package.json`. Si una tarea necesit
 
 ---
 
-### Tarea 1: Andamiaje del proyecto
+### Task 1: Andamiaje del proyecto
 
 **Archivos:**
 - Crear: `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`, `.gitattributes`, `index.html`, `src/main.ts` (mínimo), `content/calendar.json`, `content/days/.gitkeep`, `content/media/.gitkeep`, `tests/unit/smoke.test.ts`
@@ -176,7 +176,7 @@ Instalar devDependencies (versiones de las restricciones globales) y las 3 `@fon
 
 ---
 
-### Tarea 2: Modelo de contenido, validación, Markdown, URLs y YouTube (puro, TDD)
+### Task 2: Modelo de contenido, validación, Markdown, URLs y YouTube (puro, TDD)
 
 **Archivos:**
 - Crear: `src/content/types.ts`, `src/content/url.ts`, `src/content/youtube.ts`, `src/content/markdown.ts`, `src/content/block-schema.ts`, `src/content/validate.ts`
@@ -243,7 +243,7 @@ Reglas de validación: `day` entero en 1..`maxDay` (25 por defecto); `title` no 
 
 ---
 
-### Tarea 3: Motor de fechas y estados (puro, TDD)
+### Task 3: Motor de fechas y estados (puro, TDD)
 
 **Archivos:**
 - Crear: `src/core/time.ts`, `src/core/state.ts`, `src/core/clock.ts`
@@ -277,7 +277,7 @@ Regla de `getDayState` (orden estricto): `!isUnlocked` → `locked` (aunque est�
 
 ---
 
-### Tarea 4: Persistencia del progreso (puro, TDD)
+### Task 4: Persistencia del progreso (puro, TDD)
 
 **Archivos:**
 - Crear: `src/core/storage.ts`
@@ -324,7 +324,7 @@ export interface ProgressStore {
 
 ---
 
-### Tarea 5: Pipeline de contenido (Node) y plugin de Vite de contenido
+### Task 5: Pipeline de contenido (Node) y plugin de Vite de contenido
 
 **Archivos:**
 - Crear: `tools/content/pipeline.ts`, `tools/vite-content-plugin.ts`, `tools/validate-content.ts`, `tools/verify-dist.ts`, `src/content/loader.ts`
@@ -361,7 +361,7 @@ export interface ProgressStore {
 
 ---
 
-### Tarea 6: Sistema visual (tokens, base, efectos decorativos)
+### Task 6: Sistema visual (tokens, base, efectos decorativos)
 
 > Antes de empezar, el implementador carga el skill `frontend-design:frontend-design` y aplica esta dirección. No improvisa otra.
 
@@ -389,7 +389,7 @@ export interface ProgressStore {
 
 ---
 
-### Tarea 7: Renderizadores de bloques y visor ampliado
+### Task 7: Renderizadores de bloques y visor ampliado
 
 **Archivos:**
 - Crear: `src/blocks/registry.ts`, `src/blocks/{text,image,gallery,youtube,video,audio,letter,quote,link}.ts`, `src/ui/lightbox.ts`, `src/styles/blocks.css`
@@ -419,7 +419,7 @@ Detalles por bloque:
 
 ---
 
-### Tarea 8: Shell de la app, bienvenida y calendario
+### Task 8: Shell de la app, bienvenida y calendario
 
 **Archivos:**
 - Crear: `src/ui/app.ts`, `src/ui/router.ts`, `src/ui/welcome.ts`, `src/ui/calendar-view.ts`, `src/ui/tile.ts`, `src/ui/progress.ts`, `src/ui/countdown.ts`, `src/ui/toast.ts`, `src/core/scheduler.ts`, `src/core/messages.ts`, `src/styles/tiles.css`
@@ -456,7 +456,7 @@ Comportamiento:
 
 ---
 
-### Tarea 9: Experiencia de apertura, sorpresa final, álbum, celebración y música
+### Task 9: Experiencia de apertura, sorpresa final, álbum, celebración y música
 
 **Archivos:**
 - Crear: `src/ui/modal.ts`, `src/ui/surprise-view.ts`, `src/ui/opening.ts`, `src/ui/album.ts`, `src/ui/celebration.ts`, `src/ui/music.ts`, `src/styles/surprise.css`, `src/styles/album.css`
@@ -486,7 +486,7 @@ Flujo de `openDay(day)`:
 
 ---
 
-### Tarea 10: Simulador de desarrollo y contenido de demostración
+### Task 10: Simulador de desarrollo y contenido de demostración
 
 **Archivos:**
 - Crear: `src/dev/sim-panel.ts`, `src/dev/sim-panel.css`, `tools/generate-demo-media.ts`, `content/demo/day-01.json` … `day-06.json`, `content/demo/media/day-02/foto-ejemplo.svg`, `content/demo/media/day-04/recuerdo-{1..4}.svg`, `content/demo/media/day-01/portada.svg`, `content/demo/media/day-06/nota-de-voz-demo.wav` (generado)
@@ -514,7 +514,7 @@ Flujo de `openDay(day)`:
 
 ---
 
-### Tarea 11: Editor visual local (`npm run editor`)
+### Task 11: Editor visual local (`npm run editor`)
 
 **Archivos:**
 - Crear: `editor.html`, `tools/vite-editor-plugin.ts`, `src/editor/main.ts`, `src/editor/api.ts`, `src/editor/form.ts`, `src/editor/block-forms.ts`, `src/editor/media.ts`, `src/editor/preview.ts`, `src/editor/editor.css`
@@ -548,7 +548,7 @@ Flujo de `openDay(day)`:
 
 ---
 
-### Tarea 12: Pruebas E2E con Playwright y CI/CD
+### Task 12: Pruebas E2E con Playwright y CI/CD
 
 **Archivos:**
 - Crear: `playwright.config.ts`, `tools/build-e2e.ts`, `tests/fixtures/content/calendar.json`, `tests/fixtures/content/days/day-0{1,2,3,4}.json`, `tests/fixtures/content/media/day-01/cover.svg`, `tests/e2e/calendar.spec.ts`, `tests/e2e/mobile.spec.ts`, `tests/e2e/surprise.spec.ts`, `.github/workflows/deploy.yml`
@@ -583,7 +583,7 @@ Escenarios (cada uno usa `await page.clock.install({ time: … })` **antes** de 
 
 ---
 
-### Tarea 13: Documentación
+### Task 13: Documentación
 
 **Archivos:**
 - Crear: `README.md`, `docs/guia-publicar-sorpresa.md`
@@ -596,7 +596,7 @@ Escenarios (cada uno usa `await page.clock.install({ time: … })` **antes** de 
 
 ---
 
-### Tarea 14: Verificación final (sesión principal, Opus)
+### Task 14: Verificación final (sesión principal, Opus)
 
 - [ ] `npm run check` y `npm run test:e2e` en verde; guardar la salida.
 - [ ] Revisión visual con el navegador integrado y capturas en 390×844 y 1280×800: bienvenida, calendario (antes del inicio, activo con los 4 estados, después de Navidad), apertura de cada variante, sorpresa final, álbum, celebración, editor. Revisar contraste, foco con el teclado y movimiento reducido.
