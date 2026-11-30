@@ -1,0 +1,862 @@
+/*
+ * Bloques de contenido: texto, foto (Polaroid), galería, YouTube, video, nota de voz,
+ * carta, cita, enlace en cinta y visor ampliado. Papelería de invierno:
+ * crema, tinta borgoña, lámina dorada (solo decorativa), sellos de cera.
+ */
+
+/* ------------------------------------------------------------- común -- */
+
+.block {
+  margin: 0;
+  min-width: 0;
+  animation: block-in var(--dur-3) var(--ease-soft) both;
+}
+
+.block + .block {
+  margin-top: var(--space-6);
+}
+
+@keyframes block-in {
+  /* `translate` (no `transform`) para no pisar la inclinación de las Polaroid. */
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.block__caption {
+  margin: 0;
+  padding-top: var(--space-3);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Un pedacito que no se pudo mostrar: discreto y amable. */
+.block--error {
+  padding: var(--space-4) var(--space-5);
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  border: 1.5px dashed rgb(212 175 119 / 0.8);
+  border-radius: var(--radius-m);
+  background: rgb(255 251 245 / 0.6);
+}
+
+.block--error p {
+  margin: 0;
+}
+
+/* -------------------------------------------------------------- texto -- */
+
+.block--text {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.block--text > :last-child {
+  margin-bottom: 0;
+}
+
+.block--text ul {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.3em;
+}
+
+.block--text li::marker {
+  color: var(--gold-deep);
+}
+
+.block--text li + li {
+  margin-top: var(--space-1);
+}
+
+.block--text blockquote {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 3px solid var(--gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3em;
+  line-height: 1.4;
+  color: var(--wine);
+}
+
+.block--text blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Dedicatoria: centrada, a mano. */
+.block--dedication {
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.4em;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--wine);
+}
+
+.block--dedication p {
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------- marco Polaroid -- */
+
+.polaroid {
+  --tilt: -0.8deg;
+  position: relative;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 10px 10px var(--space-4);
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.4),
+    var(--shadow-paper);
+  transform: rotate(var(--tilt));
+}
+
+.polaroid:nth-child(even) {
+  --tilt: 0.9deg;
+}
+
+/* Cinta washi dorada */
+.block--image::before,
+.block--video::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 1;
+  width: 84px;
+  height: 22px;
+  margin-left: -42px;
+  background: linear-gradient(135deg, rgb(243 221 176 / 0.78), rgb(212 175 119 / 0.62));
+  box-shadow: 0 1px 2px rgb(74 31 45 / 0.18);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.polaroid__btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  line-height: 0;
+  background: var(--blush);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.polaroid__btn img {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  max-height: 75vh;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px rgb(74 31 45 / 0.12);
+}
+
+.polaroid__btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.polaroid .block__caption {
+  padding: var(--space-3) var(--space-2) 0;
+}
+
+/* -------------------------------------------------------------- galería -- */
+
+.gallery {
+  --slide: 84%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.gallery__track {
+  position: relative; /* offsetParent de las diapositivas (centrado exacto) */
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-3) calc((100% - var(--slide)) / 2) var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery__slide {
+  flex: 0 0 var(--slide);
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.gallery__figure {
+  --tilt: 0deg;
+  height: 100%;
+  max-width: none;
+  transform: none;
+}
+
+.gallery__figure .polaroid__btn img {
+  aspect-ratio: 4 / 5;
+  max-height: none;
+  height: auto;
+}
+
+.gallery__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.gallery__status {
+  min-width: 4.5ch;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--wine);
+}
+
+.gallery__thumbs {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery__thumb {
+  position: relative;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: var(--blush);
+  opacity: 0.7;
+  cursor: pointer;
+  transition:
+    opacity var(--dur-2) var(--ease-soft),
+    transform var(--dur-2) var(--ease-soft);
+}
+
+.gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery__thumb[aria-current='true'] {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--wine);
+}
+
+.gallery__caption {
+  margin: 0;
+}
+
+/* En pantallas amplias: mosaico en lugar de carrusel. */
+@media (min-width: 960px) {
+  .gallery__controls,
+  .gallery__thumbs {
+    display: none;
+  }
+
+  .gallery__track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 190px;
+    grid-auto-flow: dense;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-1);
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .gallery__slide {
+    flex: none;
+    min-height: 0;
+  }
+
+  .gallery__slide:nth-child(5n + 1) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .gallery__slide:nth-child(3n + 2) .gallery__figure {
+    transform: rotate(-0.8deg);
+  }
+
+  .gallery__slide:nth-child(3n) .gallery__figure {
+    transform: rotate(0.9deg);
+  }
+
+  .gallery__figure {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--space-2);
+  }
+
+  .gallery__figure .polaroid__btn {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .gallery__figure .polaroid__btn img {
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+
+/* ------------------------------------------------------------- YouTube -- */
+
+.block--youtube {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.yt__frame {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 6px var(--paper),
+    0 0 0 7px rgb(212 175 119 / 0.65),
+    var(--shadow-lift);
+}
+
+/* Shorts: vertical, sin pasar del 80 % del alto de la pantalla. */
+.yt__frame--short {
+  width: min(100%, calc(80vh * 9 / 16));
+  max-height: 80vh;
+  aspect-ratio: 9 / 16;
+}
+
+.yt__facade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.yt__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yt__facade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(74 31 45 / 0.05), rgb(74 31 45 / 0.4));
+  pointer-events: none;
+}
+
+.yt__play {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding-left: 4px; /* centra ópticamente el triángulo */
+  color: var(--cream);
+  background: var(--wine);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgb(243 221 176 / 0.85),
+    0 6px 18px rgb(0 0 0 / 0.4);
+  transition: transform var(--dur-2) var(--ease-soft);
+}
+
+.yt__facade:active .yt__play {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .yt__facade:hover .yt__play {
+    transform: scale(1.07);
+  }
+}
+
+.yt__facade:focus-visible {
+  outline-offset: -6px;
+}
+
+.yt__iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.yt__external {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--space-2);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.block--youtube .block__caption {
+  padding-top: 0;
+}
+
+/* --------------------------------------------------------------- video -- */
+
+.video__player {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  background: var(--ink);
+  object-fit: contain;
+}
+
+/* ------------------------------------------------------- nota de voz -- */
+
+.voice {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  background: var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-paper);
+}
+
+.voice::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(212 175 119 / 0.65);
+  border-radius: calc(var(--radius-m) - 4px);
+  pointer-events: none;
+}
+
+.voice__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.voice__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--cream);
+  background: var(--wax);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.28),
+    inset 0 -2px 4px rgb(0 0 0 / 0.3),
+    0 3px 6px -2px rgb(74 31 45 / 0.5);
+}
+
+.voice__title {
+  margin: 0;
+  font-size: 1.7rem;
+  text-wrap: balance;
+}
+
+.voice__player {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--wine);
+}
+
+.voice .block__caption {
+  padding-top: 0;
+  text-align: left;
+}
+
+/* --------------------------------------------------------------- carta -- */
+
+.letter {
+  --line: 2rem;
+  position: relative;
+  max-width: 38rem;
+  margin-inline: auto;
+  padding: calc(var(--space-7) + var(--space-3)) var(--space-5) var(--space-6);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 140px),
+    var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Doble filete dorado cosido por dentro, como en las tarjetas de papelería. */
+.letter::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(212 175 119 / 0.65);
+  border-radius: calc(var(--radius-m) - 5px);
+  pointer-events: none;
+}
+
+.letter__seal {
+  --size: 60px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -42%;
+  z-index: 1;
+}
+
+.letter__greeting {
+  margin: 0 0 var(--space-4);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+/* Renglones sutiles que acompañan al texto. */
+.letter__body {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15em;
+  line-height: var(--line);
+  color: var(--ink);
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(var(--line) - 1px),
+    rgb(212 175 119 / 0.28) calc(var(--line) - 1px),
+    rgb(212 175 119 / 0.28) var(--line)
+  );
+  background-position: 0 -0.3rem;
+}
+
+.letter__body p {
+  margin: 0 0 var(--line);
+}
+
+.letter__body > :last-child {
+  margin-bottom: 0;
+}
+
+.letter__body ul {
+  margin: 0 0 var(--line);
+  padding-left: 1.3em;
+}
+
+.letter__body strong {
+  font-weight: 700;
+  font-style: normal;
+  color: var(--wine);
+}
+
+.letter__blocks {
+  margin-top: var(--space-6);
+}
+
+.letter__blocks .block + .block {
+  margin-top: var(--space-5);
+}
+
+.letter__signature {
+  margin: var(--space-5) 0 0;
+  text-align: right;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+@media (min-width: 600px) {
+  .letter {
+    padding-inline: var(--space-7);
+  }
+
+  .letter__seal {
+    --size: 72px;
+  }
+}
+
+/* --------------------------------------------------------------- cita -- */
+
+.block--quote {
+  position: relative;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--space-7) var(--space-3) var(--space-2);
+  text-align: center;
+}
+
+/* Comillas tipográficas doradas (decorativas). */
+.block--quote::before {
+  content: '\201C';
+  content: '\201C' / '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 5.5rem;
+  line-height: 1;
+  color: var(--gold); /* decorativo */
+  pointer-events: none;
+}
+
+.quote__text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  line-height: 1.25;
+  color: var(--wine);
+  text-wrap: balance;
+}
+
+.quote__text::after {
+  content: '\201D';
+  content: '\201D' / '';
+  margin-left: 0.08em;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.quote__cite {
+  display: block;
+  margin-top: var(--space-4);
+  font-family: var(--font-hand);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.quote__cite::before {
+  content: '\2014\00a0';
+  color: var(--gold-deep);
+}
+
+/* ------------------------------------------------------------- enlace -- */
+
+.block--link {
+  display: flex;
+  justify-content: center;
+}
+
+/* Cinta de raso con colas dobladas por detrás. */
+.btn--ribbon {
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(calc(100% - 36px), 26rem);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: 4px;
+  outline: 1px dashed rgb(243 221 176 / 0.65);
+  outline-offset: -6px;
+  text-wrap: balance;
+}
+
+.btn--ribbon::before,
+.btn--ribbon::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 10px;
+  bottom: -10px;
+  width: 22px;
+  background: #5a1f33;
+  box-shadow: inset 0 0 0 1px rgb(243 221 176 / 0.28);
+}
+
+.btn--ribbon::before {
+  left: -18px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 38% 50%);
+}
+
+.btn--ribbon::after {
+  right: -18px;
+  clip-path: polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%);
+}
+
+.btn--ribbon:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 6px;
+}
+
+.ribbon__label {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ribbon__desc {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--gold-light);
+}
+
+/* ---------------------------------------------------------------- visor -- */
+
+html:has(dialog.lightbox[open]) {
+  overflow: hidden;
+}
+
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--cream);
+  background: rgb(32 12 20 / 0.99);
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: lightbox-in var(--dur-2) var(--ease-soft) both;
+}
+
+.lightbox::backdrop {
+  background: rgb(32 12 20 / 0.9);
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lightbox__stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: calc(var(--tap) + var(--space-5) + env(safe-area-inset-top)) var(--space-3) var(--space-3);
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+}
+
+.lightbox__bar {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.lightbox__caption {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--cream);
+}
+
+.lightbox__counter {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums;
+  color: var(--gold-light);
+}
+
+.lightbox__close {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  right: calc(var(--space-3) + env(safe-area-inset-right));
+}
+
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0.88;
+}
+
+.lightbox__nav--prev {
+  left: var(--space-3);
+}
+
+.lightbox__nav--next {
+  right: var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .lightbox__stage {
+    padding-inline: calc(var(--tap) + var(--space-6));
+  }
+
+  .lightbox__nav--prev {
+    left: var(--space-5);
+  }
+
+  .lightbox__nav--next {
+    right: var(--space-5);
+  }
+}
