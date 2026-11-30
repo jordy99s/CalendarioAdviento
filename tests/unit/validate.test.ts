@@ -1,0 +1,219 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { blockSchemas } from '../../src/content/block-schema';
+import { findPlaceholders, validateCalendar, validateDay } from '../../src/content/validate';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const calendar = (): any => JSON.parse(readFileSync('content/calendar.json', 'utf8'));
+
+// spec §11 example, media paths adapted to content/media
+const example = () => ({
+  day: 1,
+  published: true,
+  title: 'El comienzo de algo bonito',
+  subtitle: 'Una pequeña carta para ti',
+  cover: 'media/day-01/cover.jpg',
+  preview: 'Hoy comienza nuestro pequeño diciembre.',
+  blocks: [
+    { type: 'text', content: 'Quiero comenzar este mes recordándote lo feliz que me hace tenerte en mi vida.' },
+    { type: 'image', src: 'media/day-01/photo.jpg', caption: 'Uno de mis recuerdos favoritos contigo.' },
+    { type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+  ] as unknown[],
+  signature: 'Con todo mi amor.',
+});
+
+describe('validateDay', () => {
+  it('accepts the spec example', () => {
+    const r = validateDay(example());
+    expect(r.errors).toEqual([]);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.title).toBe('El comienzo de algo bonito');
+  });
+  it('rejects day out of range', () => {
+    expect(validateDay({ ...example(), day: 26 }).ok).toBe(false);
+    expect(validateDay({ ...example(), day: 0 }).ok).toBe(false);
+    expect(validateDay({ ...example(), day: 1.5 }).ok).toBe(false);
+    expect(validateDay({ ...example(), day: 25 }).ok).toBe(true);
+    expect(validateDay({ ...example(), day: 25 }, { maxDay: 24 }).ok).toBe(false);
+  });
+  it('checks expectedDay', () => {
+    const r = validateDay(example(), { expectedDay: 2 });
+    expect(r.ok).toBe(false);
+    expect(r.errors.join('\n')).toContain('day');
+  });
+  it('rejects non-objects', () => {
+    expect(validateDay(null).ok).toBe(false);
+    expect(validateDay('x').ok).toBe(false);
+    expect(validateDay([]).ok).toBe(false);
+  });
+  it('requires a title', () => {
+    const r = validateDay({ ...example(), title: '  ' });
+    expect(r.ok).toBe(false);
+    expect(r.errors.join('\n')).toContain('title');
+  });
+  it('allows empty blocks only when unpublished', () => {
+    expect(validateDay({ ...example(), blocks: [] }).ok).toBe(false);
+    expect(validateDay({ ...example(), published: false, blocks: [] }).ok).toBe(true);
+    expect(validateDay({ ...example(), blocks: 'x' }).ok).toBe(false);
+  });
+  it('reports invalid youtube urls with the path', () => {
+    const ex = example();
+    ex.blocks[2] = { type: 'youtube', url: 'https://vimeo.com/1' };
+    const r = validateDay(ex);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.includes('blocks[2].url'))).toBe(true);
+    expect(r.errors.join('\n')).toContain('no es una URL de YouTube válida');
+  });
+  it('reports unknown block types', () => {
+    const ex = example();
+    ex.blocks.push({ type: 'x' });
+    const r = validateDay(ex);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContain('blocks[3].type: tipo de bloque desconocido "x"');
+  });
+  it('rejects unsafe media paths in src, cover and poster', () => {
+    expect(validateDay({ ...example(), cover: '../x.jpg' }).ok).toBe(false);
+    const ex = example();
+    ex.blocks[1] = { type: 'image', src: 'http://a.com/x.jpg' };
+    const r = validateDay(ex);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('blocks[1].src'))).toBe(true);
+    const v = { ...example(), blocks: [{ type: 'video', src: 'media/day-01/v.mp4', poster: '/etc/passwd' }] };
+    expect(validateDay(v).errors.some((e) => e.startsWith('blocks[0].poster'))).toBe(true);
+  });
+  it('validates link urls', () => {
+    const bad = { ...example(), blocks: [{ type: 'link', url: 'javascript:alert(1)', label: 'x' }] };
+    expect(validateDay(bad).errors.some((e) => e.startsWith('blocks[0].url'))).toBe(true);
+    const good = { ...example(), blocks: [{ type: 'link', url: 'https://a.com', label: 'x' }] };
+    expect(validateDay(good).ok).toBe(true);
+  });
+  it('validates galleries', () => {
+    const good = { ...example(), blocks: [{ type: 'gallery', images: [{ src: 'media/day-01/a.jpg' }, { src: 'media/day-01/b.jpg', alt: 'b' }] }] };
+    expect(validateDay(good).ok).toBe(true);
+    const bad = { ...example(), blocks: [{ type: 'gallery', images: [{ src: 'media/day-01/a.jpg' }, { src: '../b.jpg' }] }] };
+    expect(validateDay(bad).errors.some((e) => e.startsWith('blocks[0].images[1].src'))).toBe(true);
+    expect(validateDay({ ...example(), blocks: [{ type: 'gallery', images: [] }] }).ok).toBe(false);
+  });
+  it('validates letters and forbids nested letters', () => {
+    const good = {
+      ...example(),
+      blocks: [{ type: 'letter', greeting: 'Mi amor', content: 'hola', signature: 'yo', blocks: [{ type: 'image', src: 'media/day-01/a.jpg' }] }],
+    };
+    expect(validateDay(good).ok).toBe(true);
+    const nested = { ...example(), blocks: [{ type: 'letter', content: 'x', blocks: [{ type: 'letter', content: 'y' }] }] };
+    const r = validateDay(nested);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('blocks[0].blocks[0]'))).toBe(true);
+    const inner = { ...example(), blocks: [{ type: 'letter', content: 'x', blocks: [{ type: 'youtube', url: 'nope' }] }] };
+    expect(validateDay(inner).errors.some((e) => e.startsWith('blocks[0].blocks[0].url'))).toBe(true);
+  });
+  it('validates text, quote and audio fields', () => {
+    expect(validateDay({ ...example(), blocks: [{ type: 'text', content: '' }] }).ok).toBe(false);
+    expect(validateDay({ ...example(), blocks: [{ type: 'text', content: 'x', style: 'weird' }] }).ok).toBe(false);
+    expect(validateDay({ ...example(), blocks: [{ type: 'text', content: 'x', style: 'dedication' }] }).ok).toBe(true);
+    expect(validateDay({ ...example(), blocks: [{ type: 'quote', text: 'q', author: 'a' }] }).ok).toBe(true);
+    expect(validateDay({ ...example(), blocks: [{ type: 'quote' }] }).ok).toBe(false);
+    expect(validateDay({ ...example(), blocks: [{ type: 'audio', src: 'media/day-01/a.mp3' }] }).ok).toBe(true);
+    expect(validateDay({ ...example(), blocks: [{ type: 'audio' }] }).ok).toBe(false);
+  });
+});
+
+describe('blockSchemas', () => {
+  it('has a schema per block type with Spanish labels', () => {
+    expect(Object.keys(blockSchemas).sort()).toEqual(['audio', 'gallery', 'image', 'letter', 'link', 'quote', 'text', 'video', 'youtube']);
+    const labels = Object.values(blockSchemas).map((s) => s.label);
+    expect(labels).toEqual(expect.arrayContaining(['Texto', 'Imagen', 'Galería', 'Video de YouTube', 'Video', 'Audio', 'Carta de amor', 'Cita', 'Enlace']));
+  });
+  it('create() yields a block of its own type', () => {
+    for (const [type, schema] of Object.entries(blockSchemas)) {
+      expect(schema.type).toBe(type);
+      expect(schema.create().type).toBe(type);
+    }
+  });
+});
+
+describe('validateCalendar', () => {
+  it('accepts content/calendar.json', () => {
+    const r = validateCalendar(calendar());
+    expect(r.errors).toEqual([]);
+    expect(r.ok).toBe(true);
+  });
+  it('rejects non-objects', () => {
+    expect(validateCalendar(null).ok).toBe(false);
+  });
+  it('rejects an order with a repeated day', () => {
+    const c = calendar();
+    c.order = Array.from({ length: 24 }, (_, i) => i + 1);
+    c.order[23] = 1;
+    const r = validateCalendar(c);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('order'))).toBe(true);
+  });
+  it('accepts a permutation order', () => {
+    const c = calendar();
+    c.order = Array.from({ length: 24 }, (_, i) => 24 - i);
+    expect(validateCalendar(c).ok).toBe(true);
+  });
+  it('rejects an order with the wrong length or unknown days', () => {
+    const c = calendar();
+    c.order = [1, 2, 3];
+    expect(validateCalendar(c).ok).toBe(false);
+    c.order = 'random';
+    expect(validateCalendar(c).ok).toBe(false);
+  });
+  it('rejects an invalid timezone', () => {
+    const c = calendar();
+    c.timezone = 'Mars/Base';
+    const r = validateCalendar(c);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('timezone'))).toBe(true);
+  });
+  it('rejects bad unlockTime, day range and colors', () => {
+    let c = calendar();
+    c.unlockTime = '24:00';
+    expect(validateCalendar(c).ok).toBe(false);
+    c = calendar();
+    c.startDay = 10;
+    c.endDay = 5;
+    expect(validateCalendar(c).ok).toBe(false);
+    c = calendar();
+    c.endDay = 25;
+    expect(validateCalendar(c).ok).toBe(false);
+    c = calendar();
+    c.theme.colors.gold = 'gold';
+    const r = validateCalendar(c);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.startsWith('theme.colors.gold'))).toBe(true);
+  });
+  it('rejects bad music and missing sections', () => {
+    let c = calendar();
+    c.music = { src: 'http://x.com/a.mp3', title: '' };
+    expect(validateCalendar(c).ok).toBe(false);
+    c = calendar();
+    c.music = { src: 'media/music/a.mp3', title: 'Canción' };
+    expect(validateCalendar(c).ok).toBe(true);
+    c = calendar();
+    delete c.messages;
+    expect(validateCalendar(c).ok).toBe(false);
+  });
+  it('includes day 25 in a permutation when enableDay25', () => {
+    const c = calendar();
+    c.enableDay25 = true;
+    expect(validateCalendar({ ...c, order: Array.from({ length: 25 }, (_, i) => i + 1) }).ok).toBe(true);
+  });
+});
+
+describe('findPlaceholders', () => {
+  it('finds bracketed strings with dotted paths', () => {
+    const found = findPlaceholders(calendar());
+    expect(found).toContain('signature');
+    expect(found).toContain('messages.allOpened.message');
+  });
+  it('indexes arrays and ignores markdown links', () => {
+    const found = findPlaceholders({ a: ['ok', '[x]'], b: 'ver [aquí](https://a.com)', c: 5 });
+    expect(found).toEqual(['a[1]']);
+  });
+  it('returns nothing for clean values', () => {
+    expect(findPlaceholders({ a: 'hola', b: [1, null] })).toEqual([]);
+  });
+});

@@ -1,0 +1,36 @@
+export interface ThemeColors { rose: string; blush: string; wine: string; red: string; cream: string; gold: string }
+export interface CalendarConfig {
+  id: string; title: string; subtitle: string; herName: string; signature: string;
+  year: number; month: number; startDay: number; endDay: number; enableDay25: boolean;
+  timezone: string; unlockTime: string;            // "HH:MM"
+  order: 'chronological' | number[];
+  buildLookaheadDays: number;
+  welcome: { title: string; subtitle: string; paragraphs: string[]; signoff: string; button: string };
+  messages: {
+    locked: string[]; pending: string[]; available: string[]; secondary: string[];
+    beforeStart: string; afterEnd: string; christmas: string;
+    allOpened: { title: string; message: string };
+  };
+  music: { src: string | null; title: string };
+  effects: { snow: boolean; lights: boolean; particles: boolean };
+  theme: { colors: ThemeColors };
+}
+export interface MediaImage { src: string; alt?: string; caption?: string }
+export type Block =
+  | { type: 'text'; content: string; style?: 'normal' | 'dedication' }
+  | ({ type: 'image' } & MediaImage)
+  | { type: 'gallery'; images: MediaImage[]; caption?: string }
+  | { type: 'youtube'; url: string; title?: string; caption?: string }
+  | { type: 'video'; src: string; poster?: string; caption?: string }
+  | { type: 'audio'; src: string; title?: string; caption?: string }
+  | { type: 'letter'; greeting?: string; content: string; signature?: string; blocks?: Block[] }
+  | { type: 'quote'; text: string; author?: string }
+  | { type: 'link'; url: string; label: string; description?: string };
+export type BlockType = Block['type'];
+export interface DayContent {
+  day: number; published: boolean; title: string; subtitle?: string;
+  cover?: string; preview?: string; blocks: Block[]; signature?: string;
+}
+export interface ManifestEntry { day: number; file: string; version: string; title: string; subtitle?: string; cover?: string; preview?: string }
+export interface Manifest { calendarId: string; generatedAt: string; days: ManifestEntry[] }
+export type ValidationResult<T> = { ok: true; value: T; errors: [] ; warnings: string[] } | { ok: false; errors: string[]; warnings: string[] };

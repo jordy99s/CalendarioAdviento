@@ -1,0 +1,214 @@
+/**
+ * Declarative description of every block type: editor fields, defaults and validation.
+ * Adding a new block type = one entry in `blockSchemas` here + one renderer in `src/blocks/`.
+ */
+import type { Block, BlockType } from './types';
+import { isSafeMediaPath, safeExternalUrl } from './url';
+import { parseYouTubeId } from './youtube';
+
+export interface FieldSpec {
+  key: string;
+  label: string;
+  kind: 'text' | 'textarea' | 'markdown' | 'url' | 'youtube' | 'image' | 'video' | 'audio' | 'image-list' | 'select' | 'blocks';
+  required?: boolean;
+  options?: string[];
+  help?: string;
+}
+
+export interface BlockSchema {
+  type: BlockType;
+  label: string;
+  icon: string;
+  fields: FieldSpec[];
+  create(): Block;
+  validate(raw: Record<string, unknown>, path: string): string[];
+}
+
+export function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+const MEDIA_HINT = 'debe ser una ruta que empiece con "media/" (sin "..") o una URL https';
+
+function text(raw: Record<string, unknown>, key: string, path: string, required: boolean): string[] {
+  const v = raw[key];
+  if (v === undefined || v === null) return required ? [`${path}.${key}: es obligatorio`] : [];
+  if (typeof v !== 'string') return [`${path}.${key}: debe ser texto`];
+  if (required && v.trim() === '') return [`${path}.${key}: no puede estar vacío`];
+  return [];
+}
+
+function media(raw: Record<string, unknown>, key: string, path: string, required: boolean): string[] {
+  const v = raw[key];
+  if (v === undefined || v === null) return required ? [`${path}.${key}: es obligatorio`] : [];
+  if (typeof v !== 'string') return [`${path}.${key}: debe ser texto`];
+  if (!isSafeMediaPath(v)) return [`${path}.${key}: ${MEDIA_HINT}`];
+  return [];
+}
+
+function imageEntry(raw: unknown, path: string): string[] {
+  if (!isRecord(raw)) return [`${path}: debe ser un objeto`];
+  return [...media(raw, 'src', path, true), ...text(raw, 'alt', path, false), ...text(raw, 'caption', path, false)];
+}
+
+/** Validates a single block. Nested letters are rejected unless `allowLetter` is true. */
+export function validateBlock(raw: unknown, path: string, opts: { allowLetter?: boolean } = {}): string[] {
+  const allowLetter = opts.allowLetter ?? true;
+  if (!isRecord(raw)) return [`${path}: debe ser un objeto`];
+  const type = raw.type;
+  if (typeof type !== 'string') return [`${path}.type: es obligatorio`];
+  if (!Object.prototype.hasOwnProperty.call(blockSchemas, type)) {
+    return [`${path}.type: tipo de bloque desconocido "${type}"`];
+  }
+  if (type === 'letter' && !allowLetter) return [`${path}.type: una carta no puede contener otra carta`];
+  return blockSchemas[type as BlockType].validate(raw, path);
+}
+
+export const blockSchemas: Record<BlockType, BlockSchema> = {
+  text: {
+    type: 'text',
+    label: 'Texto',
+    icon: 'text',
+    fields: [
+      { key: 'content', label: 'Texto', kind: 'markdown', required: true, help: 'Admite **negrita**, *cursiva*, listas con "- " y citas con "> ".' },
+      { key: 'style', label: 'Estilo', kind: 'select', options: ['normal', 'dedication'] },
+    ],
+    create: () => ({ type: 'text', content: '', style: 'normal' }),
+    validate(raw, path) {
+      const errors = text(raw, 'content', path, true);
+      const style = raw.style;
+      if (style !== undefined && style !== 'normal' && style !== 'dedication') {
+        errors.push(`${path}.style: debe ser "normal" o "dedication"`);
+      }
+      return errors;
+    },
+  },
+  image: {
+    type: 'image',
+    label: 'Imagen',
+    icon: 'image',
+    fields: [
+      { key: 'src', label: 'Imagen', kind: 'image', required: true },
+      { key: 'alt', label: 'Descripción (accesibilidad)', kind: 'text' },
+      { key: 'caption', label: 'Pie de foto', kind: 'text' },
+    ],
+    create: () => ({ type: 'image', src: '' }),
+    validate: (raw, path) => imageEntry(raw, path),
+  },
+  gallery: {
+    type: 'gallery',
+    label: 'Galería',
+    icon: 'gallery',
+    fields: [
+      { key: 'images', label: 'Imágenes', kind: 'image-list', required: true },
+      { key: 'caption', label: 'Pie de galería', kind: 'text' },
+    ],
+    create: () => ({ type: 'gallery', images: [] }),
+    validate(raw, path) {
+      const errors = text(raw, 'caption', path, false);
+      const images = raw.images;
+      if (!Array.isArray(images) || images.length === 0) {
+        errors.push(`${path}.images: debe tener al menos una imagen`);
+      } else {
+        images.forEach((img, i) => errors.push(...imageEntry(img, `${path}.images[${i}]`)));
+      }
+      return errors;
+    },
+  },
+  youtube: {
+    type: 'youtube',
+    label: 'Video de YouTube',
+    icon: 'youtube',
+    fields: [
+      { key: 'url', label: 'Enlace de YouTube', kind: 'youtube', required: true, help: 'Acepta enlaces youtube.com, youtu.be y Shorts.' },
+      { key: 'title', label: 'Título del video', kind: 'text' },
+      { key: 'caption', label: 'Pie', kind: 'text' },
+    ],
+    create: () => ({ type: 'youtube', url: '' }),
+    validate(raw, path) {
+      const errors = [...text(raw, 'title', path, false), ...text(raw, 'caption', path, false)];
+      const url = raw.url;
+      if (typeof url !== 'string' || url.trim() === '') errors.push(`${path}.url: es obligatorio`);
+      else if (parseYouTubeId(url) === null) errors.push(`${path}.url: no es una URL de YouTube válida`);
+      return errors;
+    },
+  },
+  video: {
+    type: 'video',
+    label: 'Video',
+    icon: 'video',
+    fields: [
+      { key: 'src', label: 'Archivo de video (MP4)', kind: 'video', required: true },
+      { key: 'poster', label: 'Imagen de portada', kind: 'image' },
+      { key: 'caption', label: 'Pie', kind: 'text' },
+    ],
+    create: () => ({ type: 'video', src: '' }),
+    validate: (raw, path) => [...media(raw, 'src', path, true), ...media(raw, 'poster', path, false), ...text(raw, 'caption', path, false)],
+  },
+  audio: {
+    type: 'audio',
+    label: 'Audio',
+    icon: 'audio',
+    fields: [
+      { key: 'src', label: 'Archivo de audio', kind: 'audio', required: true },
+      { key: 'title', label: 'Título', kind: 'text' },
+      { key: 'caption', label: 'Pie', kind: 'text' },
+    ],
+    create: () => ({ type: 'audio', src: '' }),
+    validate: (raw, path) => [...media(raw, 'src', path, true), ...text(raw, 'title', path, false), ...text(raw, 'caption', path, false)],
+  },
+  letter: {
+    type: 'letter',
+    label: 'Carta de amor',
+    icon: 'letter',
+    fields: [
+      { key: 'greeting', label: 'Saludo', kind: 'text' },
+      { key: 'content', label: 'Carta', kind: 'markdown', required: true },
+      { key: 'signature', label: 'Firma', kind: 'text' },
+      { key: 'blocks', label: 'Contenido dentro de la carta', kind: 'blocks', help: 'Fotos u otros bloques (sin otra carta).' },
+    ],
+    create: () => ({ type: 'letter', content: '' }),
+    validate(raw, path) {
+      const errors = [
+        ...text(raw, 'greeting', path, false),
+        ...text(raw, 'content', path, true),
+        ...text(raw, 'signature', path, false),
+      ];
+      const inner = raw.blocks;
+      if (inner !== undefined && inner !== null) {
+        if (!Array.isArray(inner)) errors.push(`${path}.blocks: debe ser una lista`);
+        else inner.forEach((b, i) => errors.push(...validateBlock(b, `${path}.blocks[${i}]`, { allowLetter: false })));
+      }
+      return errors;
+    },
+  },
+  quote: {
+    type: 'quote',
+    label: 'Cita',
+    icon: 'quote',
+    fields: [
+      { key: 'text', label: 'Frase', kind: 'textarea', required: true },
+      { key: 'author', label: 'Autor', kind: 'text' },
+    ],
+    create: () => ({ type: 'quote', text: '' }),
+    validate: (raw, path) => [...text(raw, 'text', path, true), ...text(raw, 'author', path, false)],
+  },
+  link: {
+    type: 'link',
+    label: 'Enlace',
+    icon: 'link',
+    fields: [
+      { key: 'url', label: 'Dirección (https://…)', kind: 'url', required: true },
+      { key: 'label', label: 'Texto del botón', kind: 'text', required: true },
+      { key: 'description', label: 'Descripción', kind: 'text' },
+    ],
+    create: () => ({ type: 'link', url: '', label: '' }),
+    validate(raw, path) {
+      const errors = [...text(raw, 'label', path, true), ...text(raw, 'description', path, false)];
+      const url = raw.url;
+      if (typeof url !== 'string' || url.trim() === '') errors.push(`${path}.url: es obligatorio`);
+      else if (safeExternalUrl(url) === null) errors.push(`${path}.url: debe ser una URL http o https válida`);
+      return errors;
+    },
+  },
+};
