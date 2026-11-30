@@ -266,6 +266,17 @@ describe('video y audio', () => {
     expect(source.getAttribute('type')).toBe('video/mp4');
   });
 
+  it('video y audio traen un enlace de respaldo dentro del elemento', () => {
+    const video = renderBlock({ type: 'video', src: 'media/v.mp4' }, makeCtx()).querySelector('video')!;
+    const vlink = video.querySelector('a')!;
+    expect(vlink.getAttribute('href')).toBe('/resolved/media/v.mp4');
+    expect(vlink.textContent).toBe('Descargar el video');
+    const audio = renderBlock({ type: 'audio', src: 'media/a.mp3' }, makeCtx()).querySelector('audio')!;
+    const alink = audio.querySelector('a')!;
+    expect(alink.getAttribute('href')).toBe('/resolved/media/a.mp3');
+    expect(alink.textContent).toBe('Escuchar el audio');
+  });
+
   it('video sin poster no pone el atributo', () => {
     const video = renderBlock({ type: 'video', src: 'media/v.mp4' }, makeCtx()).querySelector('video')!;
     expect(video.hasAttribute('poster')).toBe(false);

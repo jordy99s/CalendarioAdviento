@@ -189,6 +189,25 @@ describe('emitContent', () => {
     );
   });
 
+  test('rejects a published day outside the calendar range', () => {
+    const root = tmp();
+    const contentDir = makeContentDir(root, [makeDay(1), makeDay(3)], { ...baseConfig(), startDay: 3 });
+    let caught: unknown;
+    try {
+      emitContent({ contentDir, outDir: path.join(root, 'out'), include: 'all', now: NOW });
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(ContentValidationError);
+    expect((caught as ContentValidationError).errors.join(' | ')).toContain('day-01.json: el día 1 no forma parte del calendario');
+  });
+
+  test('an unpublished day outside the range does not block emission', () => {
+    const root = tmp();
+    const contentDir = makeContentDir(root, [makeDay(1, { published: false }), makeDay(3)], { ...baseConfig(), startDay: 3 });
+    expect(emitContent({ contentDir, outDir: path.join(root, 'out'), include: 'all', now: NOW }).days).toEqual([3]);
+  });
+
   test('throws when a day file is invalid', () => {
     const root = tmp();
     const contentDir = makeContentDir(root, []);

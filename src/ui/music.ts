@@ -20,7 +20,12 @@ export interface MusicController {
   destroy(): void;
 }
 
-export function createMusicController(src: string | null, store: ProgressStore): MusicController {
+export function createMusicController(
+  src: string | null,
+  store: ProgressStore,
+  /** Se llama cuando la música se detiene por su cuenta (p. ej. al sonar un video o audio de una sorpresa). */
+  onStop?: () => void,
+): MusicController {
   if (!src) {
     return { available: false, toggle: async () => false, isPlaying: () => false, destroy() {} };
   }
@@ -32,6 +37,9 @@ export function createMusicController(src: string | null, store: ProgressStore):
   audio.volume = 0;
 
   let playing = false;
+  /** `audio.play()` pendiente: un segundo toggle en ese lapso significa "detener". */
+  let starting = false;
+  let cancelStart = false;
   let fade: ReturnType<typeof setInterval> | null = null;
 
   /** Rampa lineal del volumen; con pocos ms (o sin temporizador útil) salta directo. */
@@ -56,21 +64,40 @@ export function createMusicController(src: string | null, store: ProgressStore):
     }, 50);
   }
 
+  function stop(): void {
+    playing = false;
+    store.setPref('music', false);
+    ramp(0, FADE_OUT_MS, () => {
+      if (!playing) audio.pause();
+    });
+  }
+
   async function toggle(): Promise<boolean> {
-    if (playing) {
-      playing = false;
-      store.setPref('music', false);
-      ramp(0, FADE_OUT_MS, () => {
-        if (!playing) audio.pause();
-      });
+    if (starting) {
+      cancelStart = true;
       return false;
     }
+    if (playing) {
+      stop();
+      return false;
+    }
+    starting = true;
+    cancelStart = false;
     try {
       audio.volume = 0;
       await audio.play();
     } catch {
+      starting = false;
+      cancelStart = false;
       playing = false;
       showToast(ui.musicFailed);
+      return false;
+    }
+    starting = false;
+    if (cancelStart) {
+      cancelStart = false;
+      audio.pause();
+      audio.volume = 0;
       return false;
     }
     playing = true;
@@ -79,11 +106,23 @@ export function createMusicController(src: string | null, store: ProgressStore):
     return true;
   }
 
+  // Si un video o audio de una sorpresa empieza a sonar, la música ambiente se pausa (y no se reanuda sola).
+  const onMediaPlay = (e: Event): void => {
+    const el = e.target;
+    if (el === audio || !(el instanceof HTMLMediaElement)) return;
+    if (starting) cancelStart = true;
+    if (!playing) return;
+    stop();
+    onStop?.();
+  };
+  document.addEventListener('play', onMediaPlay, true);
+
   return {
     available: true,
     toggle,
     isPlaying: () => playing,
     destroy() {
+      document.removeEventListener('play', onMediaPlay, true);
       if (fade !== null) clearInterval(fade);
       fade = null;
       playing = false;

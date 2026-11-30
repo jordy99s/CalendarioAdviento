@@ -153,14 +153,27 @@ export function renderTile(day: number, state: DayState, opts: TileOptions): HTM
 }
 
 /** Sacudida suave (±3°, 400 ms) de una casilla bloqueada. */
+const NUDGE_FALLBACK_MS = 500;
+const nudgeCleanup = new WeakMap<HTMLElement, () => void>();
+
 export function nudge(el: HTMLElement): void {
+  nudgeCleanup.get(el)?.(); // una pulsación repetida reinicia la sacudida y sus guardas
   el.classList.remove('tile--nudge');
   void el.offsetWidth; // reinicia la animación si se pulsa varias veces seguidas
   el.classList.add('tile--nudge');
-  const done = (e: AnimationEvent): void => {
-    if (e.target !== el) return;
+  let timer: ReturnType<typeof setTimeout>;
+  const done = (e?: AnimationEvent): void => {
+    if (e && e.target !== el) return;
     el.classList.remove('tile--nudge');
     el.removeEventListener('animationend', done);
+    clearTimeout(timer);
+    nudgeCleanup.delete(el);
   };
-  el.addEventListener('animationend', done);
+  el.addEventListener('animationend', done, { once: true });
+  // Con movimiento reducido no hay animación y `animationend` nunca llega: la clase no puede quedarse pegada.
+  timer = setTimeout(() => done(), NUDGE_FALLBACK_MS);
+  nudgeCleanup.set(el, () => {
+    el.removeEventListener('animationend', done);
+    clearTimeout(timer);
+  });
 }

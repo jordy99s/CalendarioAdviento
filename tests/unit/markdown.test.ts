@@ -44,6 +44,12 @@ describe('renderMarkdown', () => {
     const out = renderMarkdown('[x](https://a.com/_a_/b_c)');
     expect(out).toContain('href="https://a.com/_a_/b_c"');
   });
+  it('keeps balanced parentheses inside link urls', () => {
+    const out = renderMarkdown('mira [x](https://a.com/page_(1)) ya');
+    expect(out).toContain('href="https://a.com/page_(1)"');
+    expect(out).toContain('</a> ya');
+    expect(renderMarkdown('[x](https://a.com/p)) fin')).toContain('</a>) fin');
+  });
   it('splits paragraphs and line breaks', () => {
     const out = renderMarkdown('uno\ndos\n\ntres');
     expect(out.match(/<p>/g)).toHaveLength(2);

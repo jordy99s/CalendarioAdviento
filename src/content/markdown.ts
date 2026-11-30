@@ -6,7 +6,7 @@
  * Links only survive when `safeExternalUrl` accepts the target.
  *
  * Supported: paragraphs (blank line), line breaks, **bold**, *italic*, _italic_,
- * "- " lists, "> " quotes, [text](https://url).
+ * "- " lists, "> " quotes, [text](https://url) (the url may contain one level of balanced parentheses).
  */
 import { escapeHtml, safeExternalUrl } from './url';
 
@@ -37,7 +37,7 @@ function emphasis(s: string): string {
 function inline(escaped: string): string {
   const tokens: string[] = [];
   // Links first, swapped for opaque placeholders so emphasis never touches hrefs.
-  const withTokens = escaped.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, text: string, target: string) => {
+  const withTokens = escaped.replace(/\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (_m, text: string, target: string) => {
     const href = safeExternalUrl(unescapeHtml(target));
     const label = emphasis(text);
     const html = href

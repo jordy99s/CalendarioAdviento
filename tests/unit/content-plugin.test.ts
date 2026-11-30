@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { contentPlugin, createContentMiddleware } from '../../tools/vite-content-plugin';
 import { img, makeContentDir, makeDay, mkTmp, writeFile, writeJson } from '../helpers/content-fixture';
 
@@ -101,5 +101,38 @@ describe('contentPlugin', () => {
     expect(p.name).toBe('nd-content');
     expect(typeof p.configureServer).toBe('function');
     expect(p.closeBundle).toBeDefined();
+  });
+});
+
+describe('dev manifest: días inválidos', () => {
+  test('avisa con console.warn una vez por cambio de archivo y omite el día', async () => {
+    const dir = mkTmp();
+    const contentDir = makeContentDir(dir, [makeDay(1)]);
+    writeFile(path.join(contentDir, 'days/day-02.json'), '{ no es json');
+    const mw = createContentMiddleware({ contentDir, now: () => NOW });
+    const srv = http.createServer((req, res) => mw(req, res, () => res.end('next')));
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/content/manifest.json`;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const m = (await (await fetch(url)).json()) as { days: { day: number }[] };
+      expect(m.days.map((d) => d.day)).toEqual([1]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]![0])).toContain('day-02.json');
+
+      await fetch(url);
+      expect(warn).toHaveBeenCalledTimes(1);
+
+      const file = path.join(contentDir, 'days/day-02.json');
+      fs.writeFileSync(file, '{ sigue roto');
+      const later = new Date(Date.now() + 5000);
+      fs.utimesSync(file, later, later);
+      await fetch(url);
+      expect(warn).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+      await new Promise((r) => srv.close(r));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

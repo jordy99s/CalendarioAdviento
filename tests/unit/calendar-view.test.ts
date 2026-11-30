@@ -6,7 +6,7 @@ import { clock } from '../../src/core/clock';
 import { createProgressStore, type ProgressStore } from '../../src/core/storage';
 import { createApp, registerSurpriseHandlers, type AppController } from '../../src/ui/app';
 import { parseRoute } from '../../src/ui/router';
-import { tileVariant } from '../../src/ui/tile';
+import { nudge, tileVariant } from '../../src/ui/tile';
 import { ui } from '../../src/ui/strings';
 
 const realNow = clock.now;
@@ -264,6 +264,39 @@ describe('aviso de almacenamiento y navegación', () => {
     root.querySelector<HTMLButtonElement>('[data-action="effects"]')!.click();
     expect(store.get().prefs.effects).toBe(true);
     expect(document.documentElement.dataset.effects).toBe('on');
+  });
+});
+
+describe('nudge', () => {
+  it('quita la clase por tiempo aunque animationend nunca llegue (movimiento reducido)', () => {
+    vi.useFakeTimers();
+    try {
+      const el = document.createElement('button');
+      nudge(el);
+      expect(el.classList.contains('tile--nudge')).toBe(true);
+      vi.advanceTimersByTime(499);
+      expect(el.classList.contains('tile--nudge')).toBe(true);
+      vi.advanceTimersByTime(2);
+      expect(el.classList.contains('tile--nudge')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('quita la clase con animationend y un segundo nudge reinicia la guarda', () => {
+    vi.useFakeTimers();
+    try {
+      const el = document.createElement('button');
+      nudge(el);
+      vi.advanceTimersByTime(300);
+      nudge(el);
+      vi.advanceTimersByTime(300); // el primer temporizador ya habría vencido
+      expect(el.classList.contains('tile--nudge')).toBe(true);
+      el.dispatchEvent(new Event('animationend'));
+      expect(el.classList.contains('tile--nudge')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

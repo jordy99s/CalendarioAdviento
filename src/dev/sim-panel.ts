@@ -88,10 +88,12 @@ export function mountSimPanel(app: AppController): void {
     dtInput.value = `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
   }
   function applyInput(): void {
-    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(dtInput.value);
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(dtInput.value);
     if (!m) return;
     const [, y, mo, d, hh, mm] = m.map(Number) as number[];
-    setInstant(zonedDateTimeToInstant(y!, mo!, d!, hh!, mm!, tz));
+    const ss = Number(m[6] ?? 0);
+    // El segundo (si el campo lo trae) se suma aparte: zonedDateTimeToInstant trabaja a minutos.
+    setInstant(new Date(zonedDateTimeToInstant(y!, mo!, d!, hh!, mm!, tz).getTime() + ss * 1000));
   }
 
   const btn = (label: string, onClick: () => void, extra = ''): HTMLButtonElement =>

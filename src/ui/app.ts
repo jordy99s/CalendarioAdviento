@@ -94,7 +94,7 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
 
   const actions = h('div', { class: 'toolbar__actions' });
   // La música solo suena cuando ella pulsa el botón; `prefs.music` únicamente recuerda su última elección.
-  const music = createMusicController(config.music.src, store);
+  const music = createMusicController(config.music.src, store, () => syncMusic());
   let musicBtn: HTMLButtonElement | null = null;
   if (music.available) {
     musicBtn = h('button', {
@@ -277,9 +277,11 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   let lastManifestFetch = Date.now();
   let fetchingManifest = false;
   let destroyed = false;
-  async function refreshManifest(): Promise<void> {
+  /** `force` (desbloqueo) salta el límite de un minuto; la guarda contra solapes se mantiene. */
+  async function refreshManifest(force = false): Promise<void> {
     const at = Date.now();
-    if (destroyed || fetchingManifest || at - lastManifestFetch < MANIFEST_THROTTLE_MS) return;
+    if (destroyed || fetchingManifest) return;
+    if (!force && at - lastManifestFetch < MANIFEST_THROTTLE_MS) return;
     lastManifestFetch = at;
     fetchingManifest = true;
     try {
@@ -308,7 +310,7 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
       // Solo se celebra una sorpresa que de verdad se puede abrir (no un día aún sin publicar).
       const fresh = [...(view?.availableDays() ?? [])].some((d) => !before.has(d));
       if (fresh) showToast(ui.newSurprise, { duration: 6000 });
-      void refreshManifest();
+      void refreshManifest(true);
     },
   });
   const unsubscribeStore = store.subscribe(() => refresh());

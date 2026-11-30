@@ -10,6 +10,8 @@ export const ui = {
   musicOn: 'Activar música',
   musicOff: 'Silenciar música',
   replayIntro: 'Ver la introducción',
+  downloadVideo: 'Descargar el video',
+  listenAudio: 'Escuchar el audio',
   effectsOn: 'Activar efectos',
   effectsOff: 'Reducir efectos',
   storageWarning: 'Tu navegador no permite guardar el progreso; se perderá al cerrar esta pestaña.',

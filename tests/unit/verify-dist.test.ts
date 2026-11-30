@@ -63,6 +63,35 @@ describe('verifyDist', () => {
     expect(p.some((x) => x.includes('demo'))).toBe(true);
     expect(p.some((x) => x.includes('drafts'))).toBe(true);
   });
+  test('demo/drafts match whole path segments only', () => {
+    const dist = cleanDist();
+    writeFile(path.join(dist, 'content/media/day-01/demostracion.jpg'));
+    writeFile(path.join(dist, 'content/media/day-01/mi-drafts-favoritos.jpg'));
+    const p = verifyDist(dist, NOW);
+    expect(p.some((x) => x.includes('demostración dentro') || x.includes('borradores dentro'))).toBe(false);
+    writeFile(path.join(dist, 'content/media/demo/x.jpg'));
+    expect(verifyDist(dist, NOW).some((x) => x.includes('demostración dentro'))).toBe(true);
+  });
+  test('media not referenced by any emitted day is a problem; the music file is allowed', () => {
+    const dist = realisticDist();
+    expect(verifyDist(dist, NOW)).toEqual([]);
+    writeFile(path.join(dist, 'content/media/day-03/huerfana.jpg'));
+    expect(verifyDist(dist, NOW).some((x) => x.includes('huerfana.jpg'))).toBe(true);
+
+    const calPath = path.join(dist, 'content/calendar.json');
+    const cal = JSON.parse(fs.readFileSync(calPath, 'utf8'));
+    cal.music = { src: 'media/day-03/huerfana.jpg', title: 'Canción' };
+    writeJson(calPath, cal);
+    expect(verifyDist(dist, NOW).some((x) => x.includes('huerfana.jpg'))).toBe(false);
+  });
+  test('a manifest entry whose file does not exist is a problem', () => {
+    const dist = realisticDist();
+    const manifestPath = path.join(dist, 'content/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    manifest.days.push({ day: 2, file: 'days/day-02.json', version: 'abc', title: 'Fantasma' });
+    writeJson(manifestPath, manifest);
+    expect(verifyDist(dist, NOW).some((x) => x.includes('day-02.json') && x.includes('no existe'))).toBe(true);
+  });
   test('output of emitContent verifies clean', () => {
     expect(verifyDist(realisticDist(), NOW)).toEqual([]);
   });

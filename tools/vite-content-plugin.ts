@@ -101,6 +101,27 @@ export function createContentMiddleware(opts: DevContentOptions) {
     path.join(contentDir, 'demo', 'media'),
   ];
   const now = opts.now ?? (() => new Date());
+  // Archivos inválidos ya avisados (archivo -> mtime): se avisa una vez por cambio de archivo.
+  const warned = new Map<string, number>();
+
+  function warnInvalid(daysDir: string, files: Array<{ file: string; day: unknown; errors: string[] }>): void {
+    for (const { file, day, errors } of files) {
+      const key = path.join(daysDir, file);
+      if (day !== null || errors.length === 0) {
+        warned.delete(key);
+        continue;
+      }
+      let mtime = 0;
+      try {
+        mtime = fs.statSync(key).mtimeMs;
+      } catch {
+        /* el archivo desapareció entre la lectura y el aviso */
+      }
+      if (warned.get(key) === mtime) continue;
+      warned.set(key, mtime);
+      console.warn(`[content] ${file} se omite del manifiesto:\n - ${errors.join('\n - ')}`);
+    }
+  }
 
   return function contentMiddleware(req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void): void {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -126,7 +147,9 @@ export function createContentMiddleware(opts: DevContentOptions) {
 
       if (rel === 'manifest.json') {
         const config = loadCalendarConfig(contentDir);
-        const days = loadDayFiles(daysDir, { maxDay: lastDay(config) })
+        const files = loadDayFiles(daysDir, { maxDay: lastDay(config) });
+        warnInvalid(daysDir, files);
+        const days = files
           .map((f) => f.day)
           .filter((d): d is NonNullable<typeof d> => d !== null);
         const selected = selectDaysForBuild(days, config, now(), 'all');

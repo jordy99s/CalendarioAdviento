@@ -99,6 +99,15 @@ describe('manifiesto fresco', () => {
   });
 });
 
+describe('manifiesto fresco: desbloqueo poco después de abrir', () => {
+  it('un desbloqueo 10 s después de montar también refresca (el límite de 60 s no lo bloquea)', async () => {
+    vi.setSystemTime(new Date('2026-12-04T05:59:50Z'));
+    mount();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(loadManifest).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('progreso: rebote del corazón', () => {
   it('rebota al subir el número de descubiertas, no en la primera pintura', () => {
     const p = createProgress();

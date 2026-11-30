@@ -70,7 +70,7 @@ async function boot(): Promise<void> {
   if (!store.get().introSeen) app.navigate('welcome', { replace: true });
   // Simulador de desarrollo: Rollup elimina esta rama (y el módulo) en producción.
   if (import.meta.env.DEV) {
-    import('./dev/sim-panel').then((m) => m.mountSimPanel(app)).catch(() => {});
+    import('./dev/sim-panel').then((m) => m.mountSimPanel(app)).catch((e) => console.error('No se pudo cargar el simulador', e));
   }
 }
 

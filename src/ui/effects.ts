@@ -133,45 +133,45 @@ export async function burstParticles(
     /* sin Popover API: basta con el z-index */
   }
 
-  const animations: Animation[] = [];
-  for (let i = 0; i < count; i++) {
-    const kind = kinds[i % kinds.length]!;
-    const size = kind === 'heart' ? rand(15, 26) : rand(12, 20);
-    const palette = opts.gold || kind === 'sparkle' ? GOLD_COLORS : HEART_COLORS;
-    const el = document.createElement('span');
-    el.className = 'particles__item';
-    el.style.color = palette[Math.floor(Math.random() * palette.length)]!;
-    el.append(icon(kind === 'heart' ? 'heartFilled' : 'sparkle', { size }));
-    layer.append(el);
-
-    if (typeof el.animate !== 'function') continue; // entornos sin Web Animations
-    const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05); // hacia arriba, abanico amplio
-    const dist = rand(50, 150);
-    const dx = Math.cos(angle) * dist;
-    const dy = Math.sin(angle) * dist;
-    const fall = rand(30, 90);
-    const spin = rand(-50, 50);
-    const half = size / 2;
-    const at = (x: number, y: number, scale: number, rot: number): string =>
-      `translate3d(${(ox - half + x).toFixed(1)}px, ${(oy - half + y).toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg) scale(${scale})`;
-
-    animations.push(
-      el.animate(
-        [
-          { transform: at(0, 0, 0.3, 0), opacity: 0 },
-          { transform: at(dx * 0.7, dy * 0.7, 1, spin * 0.5), opacity: 1, offset: 0.22 },
-          { transform: at(dx * 0.92, dy * 0.92 + fall * 0.35, 0.95, spin * 0.8), opacity: 0.95, offset: 0.62 },
-          { transform: at(dx, dy + fall, 0.8, spin), opacity: 0 },
-        ],
-        { duration: rand(900, 1500), delay: rand(0, 160), easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'both' },
-      ),
-    );
-  }
-
   try {
+    const animations: Animation[] = [];
+    for (let i = 0; i < count; i++) {
+      const kind = kinds[i % kinds.length]!;
+      const size = kind === 'heart' ? rand(15, 26) : rand(12, 20);
+      const palette = opts.gold || kind === 'sparkle' ? GOLD_COLORS : HEART_COLORS;
+      const el = document.createElement('span');
+      el.className = 'particles__item';
+      el.style.color = palette[Math.floor(Math.random() * palette.length)]!;
+      el.append(icon(kind === 'heart' ? 'heartFilled' : 'sparkle', { size }));
+      layer.append(el);
+
+      if (typeof el.animate !== 'function') continue; // entornos sin Web Animations
+      const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05); // hacia arriba, abanico amplio
+      const dist = rand(50, 150);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const fall = rand(30, 90);
+      const spin = rand(-50, 50);
+      const half = size / 2;
+      const at = (x: number, y: number, scale: number, rot: number): string =>
+        `translate3d(${(ox - half + x).toFixed(1)}px, ${(oy - half + y).toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg) scale(${scale})`;
+
+      animations.push(
+        el.animate(
+          [
+            { transform: at(0, 0, 0.3, 0), opacity: 0 },
+            { transform: at(dx * 0.7, dy * 0.7, 1, spin * 0.5), opacity: 1, offset: 0.22 },
+            { transform: at(dx * 0.92, dy * 0.92 + fall * 0.35, 0.95, spin * 0.8), opacity: 0.95, offset: 0.62 },
+            { transform: at(dx, dy + fall, 0.8, spin), opacity: 0 },
+          ],
+          { duration: rand(900, 1500), delay: rand(0, 160), easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'both' },
+        ),
+      );
+    }
+
     await Promise.all(animations.map((a) => a.finished));
   } catch {
-    /* animación cancelada: solo limpiamos */
+    /* animación cancelada o que lanzó: es decorativa, solo limpiamos */
   } finally {
     layer.remove();
   }

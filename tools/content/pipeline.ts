@@ -226,8 +226,13 @@ export function emitContent(opts: {
   const errors: string[] = files.flatMap((f) => f.errors);
   const seen = new Map<number, string>();
   const loaded: DayContent[] = [];
+  const validDays = new Set(calendarDays(config));
   for (const { file, day } of files) {
     if (!day) continue;
+    if (day.published === true && !validDays.has(day.day)) {
+      errors.push(`${file}: el día ${day.day} no forma parte del calendario`);
+      continue;
+    }
     if (day.day !== Number(DAY_FILE.exec(file)![1])) {
       errors.push(`${file}: el campo day (${day.day}) no coincide con el nombre del archivo`);
       continue;

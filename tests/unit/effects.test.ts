@@ -82,6 +82,14 @@ describe('burstParticles', () => {
     expect(document.querySelector('.particles')).toBeNull();
   });
 
+  it('limpia la capa aunque animate() lance una excepción', async () => {
+    (HTMLElement.prototype as unknown as { animate: unknown }).animate = () => {
+      throw new Error('boom');
+    };
+    await burstParticles({ x: 5, y: 5 }, { count: 3 });
+    expect(document.querySelector('.particles')).toBeNull();
+  });
+
   it('no crea nada con data-effects="off"', async () => {
     document.documentElement.dataset.effects = 'off';
     await burstParticles({ x: 1, y: 1 });

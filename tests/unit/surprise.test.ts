@@ -456,6 +456,54 @@ describe('música', () => {
     play.mockRestore();
   });
 
+  it('un segundo toggle mientras play() está pendiente termina detenida', async () => {
+    let resolvePlay: () => void = () => {};
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => new Promise<void>((r) => (resolvePlay = r)));
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const store = createProgressStore(config.id, null);
+    const music = createMusicController('media/music/nuestra.mp3', store);
+    const first = music.toggle();
+    const second = await music.toggle();
+    expect(second).toBe(false);
+    resolvePlay();
+    expect(await first).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(music.isPlaying()).toBe(false);
+    expect(pause).toHaveBeenCalled();
+    expect(store.get().prefs.music).toBe(false);
+    music.destroy();
+    vi.restoreAllMocks();
+  });
+
+  it('un video o audio de una sorpresa que empieza a sonar pausa la música y no la reanuda', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const store = createProgressStore(config.id, null);
+    const onStop = vi.fn();
+    const music = createMusicController('media/music/nuestra.mp3', store, onStop);
+    expect(await music.toggle()).toBe(true);
+    expect(music.isPlaying()).toBe(true);
+
+    const video = document.createElement('video');
+    document.body.append(video);
+    video.dispatchEvent(new Event('play'));
+    expect(music.isPlaying()).toBe(false);
+    expect(store.get().prefs.music).toBe(false);
+    expect(onStop).toHaveBeenCalledTimes(1);
+
+    video.dispatchEvent(new Event('pause'));
+    video.dispatchEvent(new Event('ended'));
+    expect(music.isPlaying()).toBe(false);
+
+    // El 'play' del propio audio ambiente no se interpreta como un medio ajeno.
+    expect(await music.toggle()).toBe(true);
+    document.querySelector('audio')?.dispatchEvent(new Event('play'));
+    expect(music.isPlaying()).toBe(true);
+    music.destroy();
+    expect(pause).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
   it('el botón del encabezado conecta con el controlador y refleja el estado real', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
