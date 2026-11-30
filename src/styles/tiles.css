@@ -332,6 +332,31 @@
     0 1.5cqw 3cqw rgb(74 31 45 / 0.35);
 }
 
+/*
+ * Bloqueada: la cinta atravesaba el número dorado y lo ocultaba. Ahora también va sobre una
+ * etiqueta redonda de papel pegada en el cruce, igual que en la casilla disponible.
+ */
+.tile--gift.tile--locked .tile__num {
+  top: 26cqw;
+  font-size: 30cqw;
+}
+
+.tile--gift.tile--locked::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 20cqw;
+  left: 50%;
+  width: 42cqw;
+  height: 42cqw;
+  margin-left: -21cqw;
+  border-radius: 50%;
+  background: rgb(255 251 245 / 0.94);
+  box-shadow:
+    0 0 0 1cqw rgb(212 175 119 / 0.8),
+    0 1.2cqw 2.4cqw rgb(74 31 45 / 0.25);
+}
+
 /* ============================================================ diseño: SOBRE == */
 
 .tile--envelope {
@@ -724,6 +749,23 @@
   -webkit-text-fill-color: transparent;
   box-shadow: none;
   filter: drop-shadow(0 1px 0 rgb(74 31 45 / 0.35));
+  translate: -50% -50%;
+}
+
+/* Medallón de papel bajo el número: la lámina dorada no se confunde con las cintas */
+.tile--final.tile--locked::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 41%;
+  left: 50%;
+  width: 31cqw;
+  height: 31cqw;
+  border-radius: 50%;
+  background: rgb(255 251 245 / 0.94);
+  box-shadow:
+    0 0 0 0.9cqw rgb(212 175 119 / 0.85),
+    0 1.2cqw 2.4cqw rgb(74 31 45 / 0.25);
   translate: -50% -50%;
 }
 

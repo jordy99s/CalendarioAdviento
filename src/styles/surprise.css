@@ -1,0 +1,755 @@
+/*
+ * Modal de la sorpresa, secuencia de apertura, vista de la sorpresa (con su versión final
+ * de lámina dorada) y celebración. Papelería de invierno: en la fase "escenario" la hoja es
+ * borgoña de noche y la cajita brilla; al revelar, la noche se retira y queda la cartulina.
+ */
+
+html.has-modal {
+  overflow: hidden;
+}
+
+/* ============================================================ MODAL == */
+
+dialog.modal {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  overflow: hidden;
+}
+
+dialog.modal[open] {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+dialog.modal::backdrop {
+  background: rgb(32 12 20 / 0.8);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* Hoja inferior: ocupa casi toda la pantalla y deja ver un filo del fondo arriba. */
+.modal__sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100vh - 12px);
+  height: calc(100dvh - 12px);
+  max-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background:
+    radial-gradient(120% 40% at 50% 0%, var(--paper) 0%, transparent 70%),
+    var(--cream);
+  box-shadow: 0 -12px 40px rgb(32 12 20 / 0.45);
+  animation: modal-in 360ms var(--ease-soft) both;
+}
+
+/* Filete dorado cosido por dentro de la hoja. */
+.modal__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 4;
+  border: 1px solid rgb(212 175 119 / 0.55);
+  border-radius: calc(var(--radius-l) - 6px);
+  pointer-events: none;
+}
+
+/* La noche del escenario: un velo borgoña que se desvanece al revelar. */
+.modal__sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 14%, rgb(243 221 176 / 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 22%, rgb(243 221 176 / 0.45) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 70% 78%, rgb(243 221 176 / 0.4) 0 1px, transparent 2px),
+    radial-gradient(circle at 26% 84%, rgb(243 221 176 / 0.5) 0 1.2px, transparent 2.4px),
+    radial-gradient(120% 80% at 50% 42%, #6d2641 0%, #44172a 52%, #25090f 100%);
+  transition: opacity 450ms var(--ease-soft);
+}
+
+dialog.modal[data-phase='stage'] .modal__sheet::before {
+  opacity: 1;
+}
+
+.modal__scroll {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 45 69 / 0.35) transparent;
+}
+
+dialog.modal[data-phase='stage'] .modal__scroll {
+  overflow: hidden;
+}
+
+.modal__close {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  right: var(--space-3);
+  z-index: 5;
+  transition:
+    color 450ms var(--ease-soft),
+    background-color 450ms var(--ease-soft),
+    box-shadow 450ms var(--ease-soft);
+}
+
+dialog.modal[data-phase='stage'] .modal__close {
+  color: var(--cream);
+  background: rgb(255 245 233 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(243 221 176 / 0.6);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 600px) {
+  dialog.modal[open] {
+    align-items: center;
+  }
+
+  .modal__sheet {
+    width: min(100%, 580px);
+    height: min(92dvh, 820px);
+    border-radius: var(--radius-l);
+    box-shadow:
+      0 0 0 1px rgb(212 175 119 / 0.5),
+      0 30px 70px -20px rgb(32 12 20 / 0.7);
+  }
+}
+
+/* ======================================================== CARGA Y ERROR == */
+
+.surprise-host {
+  min-height: 100%;
+}
+
+.surprise-wait {
+  display: grid;
+  place-items: center;
+  min-height: 70dvh;
+}
+
+.surprise-wait__heart {
+  color: var(--red);
+  animation: heartbeat 1.3s ease-in-out infinite;
+}
+
+.surprise-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 22dvh var(--space-5) var(--space-6);
+  text-align: center;
+}
+
+.surprise-error__seal {
+  --size: 64px;
+  margin-bottom: var(--space-2);
+}
+
+.surprise-error__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--wine);
+}
+
+.surprise-error__hint {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-soft);
+}
+
+/* ================================================== SECUENCIA DE APERTURA == */
+
+.opening {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* el resplandor, más ancho que la hoja, no desplaza la caja */
+  place-items: center;
+  min-height: calc(100dvh - 12px);
+  padding: 88px var(--space-5) 112px;
+  overflow: visible;
+}
+
+.opening > * {
+  grid-area: 1 / 1;
+}
+
+.opening__frame {
+  container-type: inline-size; /* las piezas de la casilla se dimensionan en cqw */
+  position: relative;
+  z-index: 2;
+  width: min(62vw, 250px);
+  will-change: transform;
+}
+
+.opening--final .opening__frame {
+  width: min(84vw, 340px);
+}
+
+/* Una casilla "de decorado": sin pulso, sin clic y con las piezas libres para salir del marco. */
+.opening .opening__tile {
+  animation: none;
+  cursor: default;
+  pointer-events: none;
+  overflow: visible;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(243 221 176 / 0.95),
+    0 28px 50px -18px rgb(0 0 0 / 0.65),
+    0 0 40px -6px rgb(243 221 176 / 0.28);
+  transition: none;
+}
+
+.opening .opening__tile::before {
+  transition: opacity 260ms ease-out;
+}
+
+.opening.is-open .opening__tile::before {
+  opacity: 0;
+}
+
+.opening .tile__art {
+  overflow: visible;
+}
+
+/* La noche borgoña no deja ver una casilla del mismo color: la ventana lleva su marco claro. */
+.opening--window .opening__tile {
+  background: linear-gradient(180deg, #4d1a2c, var(--wine));
+}
+
+/* La luz que sale de dentro al abrirse (aparece en el paso 2). */
+.opening__light {
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 48%, rgb(255 248 220 / 0.95) 0%, rgb(255 226 160 / 0.55) 52%, transparent 88%);
+}
+
+.opening__glow,
+.opening__rays {
+  position: relative;
+  z-index: 1;
+  width: min(120vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opening__glow {
+  background: radial-gradient(circle, rgb(255 226 160 / 0.62) 0%, rgb(232 180 184 / 0.22) 38%, transparent 68%);
+}
+
+.opening__rays {
+  z-index: 1;
+  width: min(150vw, 640px);
+  background: repeating-conic-gradient(from 0deg, rgb(243 221 176 / 0.3) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+}
+
+.opening__skip {
+  position: absolute;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 3;
+  min-width: 128px;
+  color: var(--cream);
+  background: rgb(255 245 233 / 0.06);
+  box-shadow: inset 0 0 0 1.5px rgb(243 221 176 / 0.65);
+  translate: -50% 0;
+}
+
+@media (hover: hover) {
+  .opening__skip:hover {
+    color: var(--cream);
+    background: rgb(255 245 233 / 0.16);
+    box-shadow: inset 0 0 0 1.5px var(--gold-light);
+  }
+}
+
+/* --- sobre: la solapa gira sobre su borde superior y asoma la carta ------------------ */
+
+.opening--envelope .opening__frame {
+  margin-top: 56px;
+}
+
+.opening--envelope .art--flap {
+  transform-origin: 50% 0;
+  backface-visibility: visible;
+}
+
+.opening--envelope .art--note {
+  height: 84cqw;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, transparent 0 14cqw, rgb(212 175 119 / 0.5) 14cqw calc(14cqw + 0.4cqw), transparent calc(14cqw + 0.4cqw)),
+    #fffdf9;
+  box-shadow:
+    inset 0 0 0 1px rgb(168 131 74 / 0.55),
+    0 1px 3px rgb(74 31 45 / 0.3);
+}
+
+/* El sello de cera, en dos mitades con borde quebrado */
+.opening__seal {
+  position: absolute;
+  --size: 37cqw;
+  width: var(--size);
+  height: var(--size);
+}
+
+.opening__seal-half {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--wax);
+  border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%;
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.3),
+    inset 0 -3px 6px rgb(0 0 0 / 0.32),
+    0 2px 3px rgb(74 31 45 / 0.35);
+}
+
+.opening__seal-half--l {
+  clip-path: polygon(0 0, 54% 0, 47% 22%, 55% 41%, 46% 63%, 53% 82%, 49% 100%, 0 100%);
+}
+
+.opening__seal-half--r {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 49% 100%, 53% 82%, 46% 63%, 55% 41%, 47% 22%);
+}
+
+.opening__seal-num {
+  font-size: 17cqw;
+  color: var(--gold-light);
+  text-shadow:
+    0 -1px 0 rgb(60 10 25 / 0.55),
+    0 1px 0 rgb(255 196 210 / 0.35);
+}
+
+/* --- ventana: dos hojas del mismo cristal escarchado giran sobre sus bisagras --------- */
+
+.opening--window .art--sash {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.opening--window .art--sash-l {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 0 50%;
+}
+
+.opening--window .art--sash-r {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 100% 50%;
+}
+
+/* Bajo las hojas, la escarcha se vuelve luz de la habitación. */
+.opening--window .is-open .art--glass:not(.art--sash) {
+  background:
+    radial-gradient(70% 60% at 50% 58%, #fffaf0 0%, #fbe0a6 52%, #eab9b2 100%);
+}
+
+/* --- etiqueta: se descuelga de su hilo ------------------------------------------------ */
+
+.opening--tag .art--tag {
+  transform-origin: 50% 0;
+}
+
+/* --- caja final: rayos de lámina detrás ------------------------------------------------ */
+
+.opening--final .opening__tile {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(243 221 176 / 0.95),
+    0 30px 60px -18px rgb(0 0 0 / 0.7),
+    0 0 60px -4px rgb(243 221 176 / 0.4);
+}
+
+/* La esquina de las piezas que sobresalen sigue la forma de la casilla */
+.opening--gift .art--lid {
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: linear-gradient(180deg, #fbd6dc, #e8b4b8 70%, #d99aa4);
+  box-shadow:
+    0 2cqw 3cqw -1cqw rgb(74 31 45 / 0.35),
+    inset 0 -0.6cqw 0 rgb(120 45 69 / 0.15);
+}
+
+/* ======================================================= LA SORPRESA == */
+
+.surprise {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: calc(var(--space-7) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom));
+  outline: none;
+}
+
+.surprise__head {
+  display: grid;
+  justify-items: center;
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.surprise__day {
+  margin: 0 0 var(--space-1);
+  font-size: 1.55rem;
+  letter-spacing: 0.02em;
+}
+
+.surprise__title {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2.3rem, 10vw, 3.2rem);
+  line-height: 1.04;
+  color: var(--wine);
+}
+
+.surprise__subtitle {
+  max-width: 24ch;
+  margin: 0 0 var(--space-4);
+}
+
+.surprise__head .rule {
+  width: min(100%, 240px);
+  margin-top: var(--space-1);
+}
+
+.surprise__foot {
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  text-align: center;
+  background: var(--foil-line) top center / min(100%, 220px) 1px no-repeat;
+}
+
+.surprise__signature {
+  margin: 0;
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+/* --- el último día: guirnalda, felicitación y borde de lámina dorada ---------------------- */
+
+.surprise--final {
+  width: min(100% - var(--space-6), 600px);
+  margin: var(--space-6) auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  border: 3px solid transparent;
+  border-radius: var(--radius-l);
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    var(--foil) border-box;
+  box-shadow:
+    0 0 0 1px rgb(184 147 90 / 0.35),
+    var(--shadow-lift);
+}
+
+.surprise__christmas {
+  display: grid;
+  justify-items: center;
+  margin-bottom: var(--space-5);
+}
+
+.surprise__garland {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin-bottom: var(--space-2);
+}
+
+.surprise__garland-wire {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+}
+
+.surprise__garland-wire path {
+  fill: none;
+  stroke: var(--gold-dark);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.surprise__charm {
+  position: absolute;
+  line-height: 0;
+  transform-origin: 50% 0;
+  translate: -50% 0;
+  animation: charm-sway 4.6s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
+}
+
+.surprise__charm--heart {
+  color: var(--red);
+  filter: drop-shadow(0 1px 1px rgb(74 31 45 / 0.3));
+}
+
+.surprise__charm--star {
+  color: var(--gold);
+  filter: drop-shadow(0 0 3px rgb(255 224 150 / 0.8));
+}
+
+@keyframes charm-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.surprise__merry {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 10vw, 3rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.04;
+  text-align: center;
+  color: var(--wine);
+  text-wrap: balance;
+}
+
+/* El rebote del corazón del progreso al descubrir una sorpresa más */
+.progress--bump .progress__heart {
+  animation: heart-bump 700ms var(--ease-soft) both;
+}
+
+@keyframes heart-bump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.55);
+  }
+  55% {
+    transform: scale(0.9);
+  }
+  80% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ===================================================== CELEBRACIÓN == */
+
+dialog.celebration[open] {
+  align-items: stretch;
+}
+
+.celebration .modal__sheet {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 16% 12%, rgb(243 221 176 / 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 20%, rgb(243 221 176 / 0.45) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 74% 82%, rgb(243 221 176 / 0.4) 0 1px, transparent 2px),
+    radial-gradient(130% 90% at 50% 40%, #7a2a47 0%, #4b182c 56%, #25090f 100%);
+}
+
+.celebration .modal__sheet::before {
+  display: none;
+}
+
+.celebration .modal__scroll {
+  display: grid;
+}
+
+.celebration .modal__close {
+  color: var(--cream);
+  background: rgb(255 245 233 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(243 221 176 / 0.6);
+}
+
+.celebration__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: calc(var(--space-8) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom));
+}
+
+.celebration__rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration__heart {
+  position: absolute;
+  top: -48px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  color: #e8b4b8;
+  will-change: transform, opacity;
+  animation: celebration-fall var(--dur) cubic-bezier(0.3, 0.1, 0.5, 1) var(--delay) both;
+}
+
+.celebration__heart:nth-child(3n) {
+  color: #d9586f;
+}
+
+.celebration__heart--gold {
+  color: var(--gold-light);
+  filter: drop-shadow(0 0 4px rgb(255 224 150 / 0.7));
+}
+
+.celebration__heart .icon {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes celebration-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 112dvh, 0) rotate(var(--rot));
+  }
+}
+
+.celebration__card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 440px);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  text-align: center;
+  background: var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow:
+    0 0 0 1px rgb(212 175 119 / 0.7),
+    0 30px 60px -20px rgb(0 0 0 / 0.65);
+  animation: celebration-card 700ms var(--ease-soft) 350ms both;
+}
+
+.celebration__card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(212 175 119 / 0.65);
+  border-radius: calc(var(--radius-m) - 5px);
+  pointer-events: none;
+}
+
+@keyframes celebration-card {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.celebration__seal {
+  margin-top: calc(-1 * var(--space-8));
+}
+
+.celebration__title {
+  margin: 0;
+  font-size: clamp(2rem, 8.4vw, 2.6rem);
+  color: var(--wine);
+}
+
+.celebration__card .rule {
+  width: min(100%, 220px);
+}
+
+.celebration__message {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: pre-line;
+}
+
+.celebration__signature {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: 2.2rem;
+}
+
+/* ------------------------------------------------------ menos movimiento -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration__heart {
+    top: var(--y);
+    opacity: 0.55;
+    animation: none;
+  }
+
+  .celebration__card,
+  .surprise__charm,
+  .surprise-wait__heart {
+    animation: none;
+  }
+}
+
+html[data-effects='off'] .celebration__heart {
+  top: var(--y);
+  opacity: 0.55;
+  animation: none;
+}
+
+html[data-effects='off'] .celebration__card,
+html[data-effects='off'] .surprise__charm,
+html[data-effects='off'] .surprise-wait__heart {
+  animation: none;
+}

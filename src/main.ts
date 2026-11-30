@@ -6,13 +6,16 @@ import './styles/effects.css';
 import './styles/app.css';
 import './styles/tiles.css';
 import './styles/blocks.css';
+import './styles/surprise.css';
+import './styles/album.css';
 
 import { loadCalendar, loadManifest } from './content/loader';
 import { createProgressStore } from './core/storage';
-import { createApp } from './ui/app';
+import { createApp, registerSurpriseHandlers } from './ui/app';
 import { h } from './ui/dom';
 import { icon } from './ui/icons';
 import { ui } from './ui/strings';
+import { createSurpriseHandlers } from './ui/surprise-flow';
 import { applyEffectsPreference, applyTheme, effectsEnabled } from './ui/theme';
 
 const root = document.querySelector<HTMLElement>('#app');
@@ -61,8 +64,10 @@ async function boot(): Promise<void> {
   applyEffectsPreference(effectsEnabled(store.get().prefs));
   store.registerVisit(); // una vez por carga; alimenta el mensaje secundario de la cabecera
 
+  registerSurpriseHandlers(createSurpriseHandlers());
   const app = createApp(root, { config, manifest, store });
-  if (!store.get().introSeen) app.navigate('welcome');
+  // Primera visita: la bienvenida sustituye la entrada actual, así "Atrás" no cae en un calendario sin introducción.
+  if (!store.get().introSeen) app.navigate('welcome', { replace: true });
   // T10 añade aquí el simulador de desarrollo (import dinámico protegido por import.meta.env.DEV).
 }
 

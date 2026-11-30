@@ -1,11 +1,17 @@
+import { loadManifest } from '../content/loader';
 import type { CalendarConfig, Manifest } from '../content/types';
 import { clock } from '../core/clock';
+import { pickMessage } from '../core/messages';
 import { startScheduler } from '../core/scheduler';
+import { countDiscovered, getDayState, type DayState, type StateContext } from '../core/state';
 import type { ProgressStore } from '../core/storage';
+import { calendarDays, unlockInstant } from '../core/time';
 import { createCalendarView, type CalendarView } from './calendar-view';
+import { formatRemainingShort } from './countdown';
 import { clear, h } from './dom';
 import { mountLights, mountSnow } from './effects';
 import { icon } from './icons';
+import { createMusicController } from './music';
 import { currentRoute, onRouteChange, setRoute, type Route } from './router';
 import { ui } from './strings';
 import { applyEffectsPreference, effectsEnabled } from './theme';
@@ -14,10 +20,18 @@ import { renderWelcome } from './welcome';
 
 export interface AppController {
   refresh(): void;
-  navigate(route: Route): void;
-  /** `trigger` es el elemento que lo originó: el modal le devuelve el foco al cerrarse. */
+  /** `replace` sustituye la entrada actual del historial en vez de añadir otra. */
+  navigate(route: Route, opts?: { replace?: boolean }): void;
+  /**
+   * `trigger` es el elemento que lo originó: el modal le devuelve el foco al cerrarse.
+   * Vuelve a comprobar el estado con `clock.now()`: un día bloqueado o pendiente nunca llega al gancho.
+   */
   openDay(day: number, trigger?: HTMLElement | null): void;
   showCelebration(): void;
+  /** Estado actual de un día (reloj, manifiesto, filtro del simulador y progreso). */
+  getDayState(day: number): DayState;
+  /** Sorpresas ya descubiertas (desbloqueadas, publicadas y abiertas). */
+  discoveredCount(): number;
   setPublishedFilter(fn: ((day: number) => boolean) | null): void;
   readonly config: CalendarConfig;
   readonly store: ProgressStore;
@@ -46,6 +60,9 @@ export interface AppDeps {
   manifest: Manifest;
   store: ProgressStore;
 }
+
+/** El manifiesto se vuelve a pedir como mucho una vez por minuto. */
+const MANIFEST_THROTTLE_MS = 60_000;
 
 export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   const { config, store } = deps;
@@ -76,23 +93,18 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
   );
 
   const actions = h('div', { class: 'toolbar__actions' });
-  if (config.music.src) {
-    // La reproducción la conecta la Tarea 9; aquí solo vive el botón.
-    const musicOn = store.get().prefs.music;
-    actions.append(
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'btn btn--icon',
-          'data-action': 'music',
-          'aria-pressed': String(musicOn),
-          'aria-label': musicOn ? ui.musicOff : ui.musicOn,
-          title: config.music.title || undefined,
-        },
-        icon(musicOn ? 'music' : 'musicOff', { size: 20 }),
-      ),
-    );
+  // La música solo suena cuando ella pulsa el botón; `prefs.music` únicamente recuerda su última elección.
+  const music = createMusicController(config.music.src, store);
+  let musicBtn: HTMLButtonElement | null = null;
+  if (music.available) {
+    musicBtn = h('button', {
+      type: 'button',
+      class: 'btn btn--icon',
+      'data-action': 'music',
+      title: config.music.title || undefined,
+      on: { click: () => void toggleMusic() },
+    });
+    actions.append(musicBtn);
   }
   actions.append(effectsBtn, introLink);
 
@@ -126,7 +138,24 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
     syncChrome();
   }
 
+  async function toggleMusic(): Promise<void> {
+    await music.toggle();
+    syncMusic();
+  }
+
+  function syncMusic(): void {
+    if (!musicBtn) return;
+    const playing = music.isPlaying();
+    if (musicBtn.dataset.playing === String(playing)) return;
+    musicBtn.dataset.playing = String(playing);
+    const label = playing ? ui.musicOff : ui.musicOn;
+    musicBtn.setAttribute('aria-pressed', String(playing));
+    musicBtn.setAttribute('aria-label', label);
+    musicBtn.replaceChildren(icon(playing ? 'music' : 'musicOff', { size: 20 }));
+  }
+
   function syncChrome(): void {
+    syncMusic();
     const on = store.get().prefs.effects;
     effectsBtn.setAttribute('aria-pressed', String(on));
     const label = on ? ui.effectsOff : ui.effectsOn;
@@ -167,19 +196,21 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
     }
   }
 
-  function renderAlbumPlaceholder(): HTMLElement {
-    const section = h(
+  function renderAlbumRoute(): HTMLElement {
+    // Con el álbum real registrado (Tarea 9) el gancho dibuja la página; sin él queda el marcador.
+    if (handlers?.renderAlbum) {
+      const host = h('div', { class: 'album-route' });
+      const cleanup = handlers.renderAlbum(host, controller);
+      if (typeof cleanup === 'function') albumCleanup = cleanup;
+      return host;
+    }
+    return h(
       'section',
       { class: 'album-placeholder container' },
       h('h1', { class: 'album-placeholder__title' }, ui.album),
       h('div', { class: 'rule', role: 'presentation' }, icon('heartFilled', { size: 14 })),
       h('p', { class: 'subtitle' }, ui.emptyAlbum),
     );
-    if (handlers?.renderAlbum) {
-      const cleanup = handlers.renderAlbum(section, controller);
-      if (typeof cleanup === 'function') albumCleanup = cleanup;
-    }
-    return section;
   }
 
   function show(next: Route): void {
@@ -216,7 +247,7 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
         }),
       );
     } else if (next === 'album') {
-      content.append(renderAlbumPlaceholder());
+      content.append(renderAlbumRoute());
     } else {
       view = createCalendarView({
         config,
@@ -231,10 +262,39 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
     if (!first) document.documentElement.scrollTop = 0;
   }
 
+  function stateContext(now: Date): StateContext {
+    const published = new Set<number>();
+    for (const e of manifest.days) if (!filter || filter(e.day)) published.add(e.day);
+    return { now, config, published, opened: store.openedDays() };
+  }
+
   function refresh(): void {
     syncChrome();
     view?.update(clock.now());
   }
+
+  // Los días que se publican con la página abierta aparecen sin recargar. Los fallos son silenciosos.
+  let lastManifestFetch = Date.now();
+  let fetchingManifest = false;
+  let destroyed = false;
+  async function refreshManifest(): Promise<void> {
+    const at = Date.now();
+    if (destroyed || fetchingManifest || at - lastManifestFetch < MANIFEST_THROTTLE_MS) return;
+    lastManifestFetch = at;
+    fetchingManifest = true;
+    try {
+      const fresh = await loadManifest();
+      if (!destroyed) controller.setManifest(fresh);
+    } catch {
+      /* sin red o JSON dañado: se conserva el manifiesto anterior */
+    } finally {
+      fetchingManifest = false;
+    }
+  }
+  const onVisible = (): void => {
+    if (document.visibilityState === 'visible') void refreshManifest();
+  };
+  document.addEventListener('visibilitychange', onVisible);
 
   // --- planificador, almacenamiento y rutas --------------------------------------
   const stopScheduler = startScheduler({
@@ -248,6 +308,7 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
       // Solo se celebra una sorpresa que de verdad se puede abrir (no un día aún sin publicar).
       const fresh = [...(view?.availableDays() ?? [])].some((d) => !before.has(d));
       if (fresh) showToast(ui.newSurprise, { duration: 6000 });
+      void refreshManifest();
     },
   });
   const unsubscribeStore = store.subscribe(() => refresh());
@@ -257,14 +318,33 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
     config,
     store,
     refresh,
-    navigate(r) {
-      setRoute(r, { replace: route === 'welcome' && r === 'calendar' });
+    navigate(r, opts) {
+      setRoute(r, { replace: opts?.replace ?? (route === 'welcome' && r === 'calendar') });
       show(r);
     },
     openDay(day, trigger) {
+      // Defensa en profundidad: el álbum, el hash o la consola no deben abrir un día bloqueado o pendiente.
+      const now = clock.now();
+      if (!calendarDays(config).includes(day)) {
+        showToast(ui.openSoon);
+        return;
+      }
+      const state = getDayState(day, stateContext(now));
+      if (state === 'locked') {
+        showToast(pickMessage(config.messages.locked, day), {
+          detail: `${ui.unlocksIn} ${formatRemainingShort(unlockInstant(day, config).getTime() - now.getTime())}`,
+        });
+        return;
+      }
+      if (state === 'pending') {
+        showToast(pickMessage(config.messages.pending, day));
+        return;
+      }
       if (handlers) handlers.openDay(day, controller, trigger ?? null);
       else showToast(ui.openSoon);
     },
+    getDayState: (day) => getDayState(day, stateContext(clock.now())),
+    discoveredCount: () => countDiscovered(stateContext(clock.now())),
     showCelebration() {
       handlers?.showCelebration(controller);
     },
@@ -278,6 +358,9 @@ export function createApp(root: HTMLElement, deps: AppDeps): AppController {
       refresh();
     },
     destroy() {
+      destroyed = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      music.destroy();
       stopScheduler();
       unsubscribeStore();
       stopRoutes();

@@ -40,7 +40,8 @@ const ART: Record<TileVariant, readonly string[]> = {
   final: ['lid', 'ribbon', 'band', 'bow', 'knot'],
 };
 
-function art(variant: TileVariant): HTMLElement {
+/** Piezas decorativas de un diseño; también las usa la secuencia de apertura (opening.ts). */
+export function renderTileArt(variant: TileVariant): HTMLElement {
   const wrap = h('span', { class: 'tile__art', 'aria-hidden': 'true' });
   for (const part of ART[variant]) {
     const piece = h('i', { class: `art art--${part}` });
@@ -125,11 +126,11 @@ export function renderTile(day: number, state: DayState, opts: TileOptions): HTM
 
   switch (state) {
     case 'locked':
-      el.append(art(variant), num, h('span', { class: 'tile__lock', 'aria-hidden': 'true' }, icon('lock', { size: 16 })));
+      el.append(renderTileArt(variant), num, h('span', { class: 'tile__lock', 'aria-hidden': 'true' }, icon('lock', { size: 16 })));
       break;
     case 'available':
       el.append(
-        art(variant),
+        renderTileArt(variant),
         num,
         h('span', { class: 'tile__label hand' }, pickMessage(opts.config.messages.available, 0)),
         ...sparkles(),

@@ -23,7 +23,20 @@ export function createProgress(): Progress {
   );
   const el = h('div', { class: 'progress' }, text, track);
 
-  function update(discovered: number, total: number): void {
+  // Rebote del corazón al descubrir una sorpresa más. Si hay un modal abierto (la casilla
+  // queda tapada) espera al siguiente `update`, que llega al cerrarlo.
+  let last = -1;
+  let pendingBump = false;
+
+  function bump(): void {
+    pendingBump = false;
+    el.classList.remove('progress--bump');
+    void el.offsetWidth; // reinicia la animación
+    el.classList.add('progress--bump');
+    heart.addEventListener('animationend', () => el.classList.remove('progress--bump'), { once: true });
+  }
+
+  function render(discovered: number, total: number): number {
     const max = Math.max(1, total);
     const n = Math.min(Math.max(0, discovered), max);
     const label = ui.progress(n, total);
@@ -33,8 +46,16 @@ export function createProgress(): Progress {
     track.setAttribute('aria-label', label);
     el.style.setProperty('--progress', String(n / max));
     el.dataset.complete = n >= max ? 'true' : 'false';
+    return n;
   }
 
-  update(0, 1);
+  function update(discovered: number, total: number): void {
+    const n = render(discovered, total);
+    if (last >= 0 && n > last) pendingBump = true;
+    last = n;
+    if (pendingBump && !document.querySelector('dialog[open]')) bump();
+  }
+
+  render(0, 1);
   return { el, update };
 }

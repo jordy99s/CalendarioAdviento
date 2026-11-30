@@ -1,0 +1,226 @@
+/*
+ * Álbum de recuerdos: una hoja de cartulina con Polaroids pegadas con cinta, un poco
+ * torcidas y escalonadas como en un álbum de verdad. Los tamaños de las fotos salen del
+ * ancho de la columna (cqw), así que sirven para el móvil y para la tableta.
+ */
+
+.album {
+  padding-block: var(--space-4) var(--space-6);
+}
+
+.album__sheet {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-6);
+}
+
+.album__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.album__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 10vw, 3.6rem);
+}
+
+.album__head .rule {
+  width: min(100%, 260px);
+}
+
+.album__intro {
+  max-width: 24ch;
+}
+
+.album__count {
+  margin: 0;
+  font-size: 1.7rem;
+  color: var(--wine);
+}
+
+.album__empty {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) 0;
+  color: var(--rose);
+}
+
+.album__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  list-style: none;
+}
+
+/* Escalonado de álbum: la columna derecha cuelga un poco más abajo. */
+.album__item {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.album__item:nth-child(even) {
+  margin-top: var(--space-6);
+}
+
+.memory {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 7cqw 7cqw 5cqw;
+  border: 0;
+  border-radius: 3px;
+  background: #fffdf9;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgb(74 31 45 / 0.14),
+    0 14px 22px -12px rgb(74 31 45 / 0.45);
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform var(--dur-2) var(--ease-soft),
+    box-shadow var(--dur-2) var(--ease-soft);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Cinta de papel que sujeta la foto; alterna rosa y dorado. */
+.memory::before {
+  content: '';
+  position: absolute;
+  top: -3.5cqw;
+  left: 50%;
+  z-index: 2;
+  width: 32cqw;
+  height: 10cqw;
+  margin-left: -16cqw;
+  background: rgb(232 180 184 / 0.72);
+  box-shadow: 0 1px 2px rgb(74 31 45 / 0.18);
+  rotate: -3deg;
+}
+
+.album__item:nth-child(even) .memory::before {
+  background: rgb(212 175 119 / 0.6);
+  rotate: 4deg;
+}
+
+@media (hover: hover) {
+  .memory:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+    box-shadow:
+      0 2px 4px rgb(74 31 45 / 0.16),
+      0 20px 28px -12px rgb(74 31 45 / 0.5);
+  }
+}
+
+.memory:active {
+  transform: rotate(0deg) scale(0.98);
+}
+
+.memory__photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--blush), var(--rose));
+  box-shadow: inset 0 0 0 1px rgb(74 31 45 / 0.14);
+}
+
+.memory__pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.memory__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.memory__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--wine);
+  opacity: 0.5;
+}
+
+.memory__day {
+  position: absolute;
+  top: 3cqw;
+  left: 3cqw;
+  display: grid;
+  place-items: center;
+  min-width: 15cqw;
+  height: 15cqw;
+  padding-inline: 2cqw;
+  border-radius: 999px;
+  background: rgb(255 251 245 / 0.94);
+  box-shadow: 0 1px 3px rgb(74 31 45 / 0.28);
+  font-size: 9.5cqw;
+  color: var(--wine);
+}
+
+.memory__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin-top: 4cqw;
+  font-size: clamp(1.15rem, 12cqw, 1.7rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.memory__date {
+  display: block;
+  margin-top: 1cqw;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.album__celebrate {
+  justify-self: center;
+  margin: var(--space-7) auto 0;
+  display: flex;
+}
+
+@media (min-width: 600px) {
+  .album__sheet {
+    padding: var(--space-7);
+  }
+
+  .album__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+
+  /* con tres columnas el escalonado alterna 2.ª y tercera */
+  .album__item:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .album__item:nth-child(3n + 2) {
+    margin-top: var(--space-6);
+  }
+}
+
+@media (min-width: 960px) {
+  .album__sheet {
+    width: min(100%, 860px);
+  }
+}
