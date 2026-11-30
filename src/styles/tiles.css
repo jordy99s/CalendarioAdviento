@@ -1,0 +1,987 @@
+/*
+ * Casillas del calendario. Cuatro estados (bloqueada, disponible, abierta, pendiente) y
+ * cinco diseños de papelería: regalo, sobre, ventana escarchada, etiqueta y sorpresa final.
+ *
+ * La celda de la rejilla (.grid__cell) es el contenedor (container-type) y todo se dimensiona
+ * en cqw, de modo que un mismo diseño sirve para la casilla pequeña del móvil y para la final,
+ * a todo el ancho. (El contenedor es la celda y no el botón: así también el padding propio
+ * de la casilla puede usar cqw sin resolverse contra la ventana.)
+ * El dorado de los números (lámina) es decorativo: el día siempre va también en el aria-label.
+ */
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.7),
+    var(--shadow-paper);
+  transition:
+    transform var(--dur-2) var(--ease-soft),
+    box-shadow var(--dur-2) var(--ease-soft);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.tile > * {
+  position: absolute;
+}
+
+.tile--final {
+  aspect-ratio: 8 / 7;
+}
+
+.tile__art {
+  inset: 0;
+  z-index: 0;
+  display: block;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.tile .art {
+  position: absolute;
+  display: block;
+}
+
+.tile__num {
+  z-index: 2;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .tile--available:hover {
+    transform: translateY(-3px) rotate(-0.8deg);
+  }
+
+  .tile--opened:hover {
+    transform: rotate(0deg) translateY(-3px) scale(1.02);
+  }
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+/* Sacudida de "todavía no" */
+.tile--nudge {
+  animation: tile-nudge 400ms ease-in-out both;
+}
+
+@keyframes tile-nudge {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-3deg);
+  }
+  45% {
+    transform: rotate(3deg);
+  }
+  70% {
+    transform: rotate(-1.6deg);
+  }
+}
+
+/* ============================================================ BLOQUEADA == */
+
+/* Papel apagado: el diseño queda como una marca de agua desaturada bajo un número grande. */
+.tile--locked {
+  background: linear-gradient(170deg, #f5ece8, #ecdcdb);
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.45),
+    0 1px 2px rgb(74 31 45 / 0.06);
+}
+
+.tile--locked .tile__art {
+  opacity: 0.4;
+  filter: saturate(0.6);
+}
+
+.tile--locked .tile__num {
+  top: 20cqw;
+  left: 0;
+  right: 0;
+  font-size: 38cqw;
+}
+
+.tile__lock {
+  z-index: 2;
+  left: 50%;
+  bottom: 9cqw;
+  display: grid;
+  place-items: center;
+  width: 20cqw;
+  height: 20cqw;
+  color: var(--ink-soft);
+  border-radius: 50%;
+  background: rgb(255 251 245 / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(168 131 74 / 0.5);
+  translate: -50% 0;
+}
+
+.tile__lock .icon {
+  width: 12cqw;
+  height: 12cqw;
+}
+
+/* ============================================================ DISPONIBLE == */
+
+.tile--available {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(212 175 119 / 0.95),
+    0 0 0 0 rgb(212 175 119 / 0),
+    var(--shadow-paper);
+  animation: tile-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes tile-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(212 175 119 / 0.95),
+      0 0 0 0 rgb(212 175 119 / 0),
+      0 1px 2px rgb(74 31 45 / 0.08),
+      0 8px 24px -12px rgb(74 31 45 / 0.25);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(212 175 119 / 0.95),
+      0 0 18px 3px rgb(212 175 119 / 0.55),
+      0 1px 2px rgb(74 31 45 / 0.08),
+      0 8px 24px -12px rgb(74 31 45 / 0.25);
+  }
+}
+
+/* "¡Ábreme, amor!" en letra manuscrita sobre una cinta de papel */
+.tile__label {
+  z-index: 3;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 5cqw;
+  padding: 1.8cqw 2cqw 2.2cqw;
+  border-radius: 8cqw;
+  background: rgb(255 251 245 / 0.95);
+  box-shadow:
+    inset 0 0 0 1px rgb(168 131 74 / 0.6),
+    0 1px 3px rgb(74 31 45 / 0.2);
+  font-size: clamp(0.98rem, 13.5cqw, 1.9rem);
+  line-height: 1.02;
+  color: var(--wine);
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+/* Destellos */
+.tile__spark {
+  z-index: 4;
+  color: var(--gold);
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgb(255 224 150 / 0.9));
+  animation: tile-spark 2.4s ease-in-out infinite;
+}
+
+.tile__spark .icon {
+  width: 10cqw;
+  height: 10cqw;
+}
+
+.tile__spark--0 {
+  top: 7cqw;
+  left: 8cqw;
+}
+
+.tile__spark--1 {
+  top: 19cqw;
+  right: 7cqw;
+  animation-delay: 0.8s;
+}
+
+.tile__spark--2 {
+  top: 55cqw;
+  left: 5cqw;
+  animation-delay: 1.6s;
+}
+
+@keyframes tile-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(28deg);
+  }
+}
+
+/* ============================================================ diseño: REGALO == */
+
+.tile--gift .tile__art {
+  background: linear-gradient(165deg, var(--blush) 0%, var(--rose) 100%);
+}
+
+.tile--gift .art--lid {
+  inset: 0 0 auto 0;
+  height: 26%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(120 45 69 / 0.1));
+  box-shadow: 0 2cqw 3cqw -1cqw rgb(74 31 45 / 0.3);
+}
+
+.tile--gift .art--ribbon {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 17cqw;
+  margin-left: -8.5cqw;
+  background: linear-gradient(90deg, #5a1e32, var(--wine) 26%, #9a4560 50%, var(--wine) 74%, #5a1e32);
+}
+
+/* Cinta horizontal que cruza la vertical a la altura de la tapa */
+.tile--gift .art--ribbon::before {
+  content: '';
+  position: absolute;
+  top: 23%;
+  left: -41.5cqw;
+  width: 100cqw;
+  height: 12cqw;
+  background: linear-gradient(180deg, #5a1e32, var(--wine) 30%, #9a4560 55%, var(--wine) 80%, #5a1e32);
+}
+
+.tile--gift .art--bow {
+  top: 3cqw;
+  left: 50%;
+  width: 44cqw;
+  height: 24cqw;
+  margin-left: -22cqw;
+}
+
+.tile--gift .art--bow::before,
+.tile--gift .art--bow::after {
+  content: '';
+  position: absolute;
+  top: 2cqw;
+  width: 21cqw;
+  height: 15cqw;
+  border: 3.4cqw solid var(--wine);
+  border-radius: 50%;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    inset 0 0 0 1px rgb(243 221 176 / 0.4);
+}
+
+.tile--gift .art--bow::before {
+  left: 0;
+  rotate: -24deg;
+}
+
+.tile--gift .art--bow::after {
+  right: 0;
+  rotate: 24deg;
+}
+
+.tile--gift .art--knot {
+  top: 11cqw;
+  left: 50%;
+  width: 10cqw;
+  height: 9cqw;
+  margin-left: -5cqw;
+  border-radius: 38%;
+  background: radial-gradient(circle at 35% 28%, #b8506d, var(--wine) 75%);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.4),
+    inset 0 0 0 1px rgb(243 221 176 / 0.45);
+}
+
+/* El número va en una etiqueta redonda pegada sobre la cinta */
+.tile--gift.tile--available .tile__num {
+  top: 54cqw;
+  left: 0;
+  right: 0;
+  font-size: 22cqw;
+}
+
+.tile--gift.tile--available::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 45cqw;
+  left: 50%;
+  width: 40cqw;
+  height: 40cqw;
+  margin-left: -20cqw;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1.2cqw var(--gold),
+    0 1.5cqw 3cqw rgb(74 31 45 / 0.35);
+}
+
+/* ============================================================ diseño: SOBRE == */
+
+.tile--envelope {
+  background: linear-gradient(170deg, var(--blush), #efc4ca);
+}
+
+.tile--envelope.tile--locked {
+  background: linear-gradient(170deg, #f5ece8, #ecdcdb);
+}
+
+.tile--envelope .art {
+  left: 9cqw;
+  right: 9cqw;
+  top: 10cqw;
+}
+
+.tile--envelope .art--body {
+  height: 96cqw;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ecd3bd, #f6e5d3);
+  box-shadow:
+    0 1.5cqw 3cqw -1cqw rgb(74 31 45 / 0.4),
+    inset 0 0 0 1px rgb(168 131 74 / 0.5);
+}
+
+.tile--envelope .art--pocket {
+  height: 96cqw;
+  border-radius: 3px;
+  background: linear-gradient(150deg, #fff6ea 0%, #f5e0cb 100%);
+  clip-path: polygon(0 0, 50% 47%, 100% 0, 100% 100%, 0 100%);
+}
+
+.tile--envelope .art--flap {
+  height: 50cqw;
+  background: #b98f55;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.tile--envelope .art--flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #fffaf1, #f6e4d0);
+  clip-path: polygon(1.8% 0, 98.2% 0, 50% calc(100% - 1.1cqw));
+}
+
+/* Sello de cera con el número, justo en la punta de la solapa */
+.tile--envelope.tile--available .tile__num {
+  --size: 37cqw;
+  top: 41.5cqw;
+  left: 50%;
+  margin-left: -18.5cqw;
+  font-size: 17cqw;
+  color: var(--gold-light);
+  text-shadow:
+    0 -1px 0 rgb(60 10 25 / 0.55),
+    0 1px 0 rgb(255 196 210 / 0.35);
+}
+
+.tile--envelope.tile--available .tile__num::before {
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.4),
+    0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+/* ============================================================ diseño: VENTANA == */
+
+.tile--window {
+  background: linear-gradient(180deg, #5b1f33, var(--wine));
+}
+
+.tile--window.tile--locked {
+  background: linear-gradient(170deg, #f5ece8, #ecdcdb);
+}
+
+.tile--window .art--frame {
+  top: 9cqw;
+  left: 11cqw;
+  right: 11cqw;
+  height: 90cqw;
+  border-radius: 39cqw 39cqw 2cqw 2cqw;
+  background: var(--paper);
+  box-shadow:
+    0 1.5cqw 4cqw rgb(0 0 0 / 0.4),
+    inset 0 0 0 1cqw rgb(212 175 119 / 0.55);
+}
+
+.tile--window .art--glass,
+.tile--window .art--snow {
+  top: 14.5cqw;
+  left: 15.8cqw;
+  right: 15.8cqw;
+  height: 80cqw;
+  border-radius: 34cqw 34cqw 1cqw 1cqw;
+}
+
+/* Cristal escarchado */
+.tile--window .art--glass {
+  background:
+    radial-gradient(60% 34% at 30% 14%, rgb(255 255 255 / 0.95), transparent 72%),
+    linear-gradient(180deg, #f6e6ee 0%, #ebc9d5 58%, #f8ecf1 100%);
+  box-shadow:
+    inset 0 0 4cqw rgb(120 45 69 / 0.28),
+    inset 0 0 0 0.5cqw rgb(212 175 119 / 0.8);
+}
+
+/* Travesaño */
+.tile--window .art--glass::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64%;
+  height: 1.6cqw;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.4cqw rgb(212 175 119 / 0.7);
+}
+
+/* Nieve dentro del cristal: copos y un montón al pie */
+.tile--window .art--snow {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 22%, #fff 0 1.1cqw, transparent 1.5cqw),
+    radial-gradient(circle at 74% 14%, #fff 0 1.5cqw, transparent 1.9cqw),
+    radial-gradient(circle at 56% 36%, #fff 0 0.9cqw, transparent 1.3cqw),
+    radial-gradient(circle at 32% 48%, #fff 0 1.2cqw, transparent 1.6cqw),
+    radial-gradient(circle at 82% 52%, #fff 0 1cqw, transparent 1.4cqw),
+    radial-gradient(circle at 12% 62%, #fff 0 0.9cqw, transparent 1.3cqw),
+    radial-gradient(130% 36% at 50% 104%, #fff 0 62%, transparent 64%);
+}
+
+.tile--window .art--sill {
+  top: 96cqw;
+  left: 6cqw;
+  right: 6cqw;
+  height: 5cqw;
+  border-radius: 1.2cqw;
+  background: var(--paper);
+  box-shadow:
+    0 1cqw 2cqw rgb(0 0 0 / 0.35),
+    inset 0 0 0 0.5cqw rgb(212 175 119 / 0.7);
+}
+
+.tile--window.tile--available .tile__num {
+  top: 31cqw;
+  left: 0;
+  right: 0;
+  font-size: 28cqw;
+}
+
+/* ============================================================ diseño: ETIQUETA == */
+
+.tile--tag {
+  background: linear-gradient(170deg, var(--paper), var(--blush));
+}
+
+.tile--tag.tile--locked {
+  background: linear-gradient(170deg, #f5ece8, #ecdcdb);
+}
+
+.tile--tag .tile__art {
+  filter: drop-shadow(0 1.4cqw 1.8cqw rgb(74 31 45 / 0.32));
+}
+
+.tile--tag.tile--locked .tile__art {
+  filter: saturate(0.6) drop-shadow(0 1.4cqw 1.8cqw rgb(74 31 45 / 0.25));
+}
+
+.tile--tag .art--tag {
+  top: 14cqw;
+  left: 14cqw;
+  right: 14cqw;
+  height: 90cqw;
+  background: linear-gradient(170deg, #fff6e6, #f2dcc0);
+  clip-path: polygon(26% 0, 74% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
+}
+
+/* Agujero reforzado */
+.tile--tag .art--tag::before {
+  content: '';
+  position: absolute;
+  top: 3.6cqw;
+  left: 50%;
+  width: 7cqw;
+  height: 7cqw;
+  margin-left: -3.5cqw;
+  border-radius: 50%;
+  background: var(--blush);
+  box-shadow:
+    inset 0 0.5cqw 1cqw rgb(74 31 45 / 0.35),
+    0 0 0 1cqw rgb(212 175 119 / 0.85);
+}
+
+/* Hilo dorado que sale del agujero y sube hasta el borde de la casilla */
+.tile--tag .art--thread {
+  top: -12cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 30cqw;
+  margin-left: -17cqw;
+  border: 0.8cqw solid var(--gold-dark);
+  border-radius: 50%;
+  opacity: 0.95;
+}
+
+/* Sello postal */
+.tile--tag .art--stamp {
+  right: 9cqw;
+  top: 76cqw;
+  display: grid;
+  place-items: center;
+  width: 24cqw;
+  height: 24cqw;
+  border: 0.9cqw dashed rgb(120 45 69 / 0.7);
+  border-radius: 50%;
+  color: rgb(120 45 69 / 0.75);
+  background: rgb(255 251 245 / 0.55);
+  rotate: -14deg;
+}
+
+.tile--tag .art--stamp .icon {
+  width: 9cqw;
+  height: 9cqw;
+}
+
+.tile--tag.tile--available .tile__num {
+  top: 36cqw;
+  left: 0;
+  right: 0;
+  font-size: 30cqw;
+}
+
+/* ============================================================ diseño: FINAL == */
+
+.tile--final .tile__art {
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgb(255 255 255 / 0.14), transparent 70%),
+    linear-gradient(160deg, #94405c 0%, var(--wine) 46%, #4a1626 100%);
+}
+
+.tile--final .art--ribbon {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 15cqw;
+  margin-left: -7.5cqw;
+  background: linear-gradient(90deg, #b8935a, #f3ddb0 38%, #d4af77 62%, #b8935a);
+  box-shadow: 0 0 3cqw rgb(0 0 0 / 0.3);
+}
+
+.tile--final .art--band {
+  left: 0;
+  right: 0;
+  top: 36%;
+  height: 12cqw;
+  background: linear-gradient(180deg, #b8935a, #f3ddb0 40%, #d4af77 62%, #b8935a);
+  box-shadow: 0 0 3cqw rgb(0 0 0 / 0.3);
+}
+
+.tile--final .art--bow {
+  top: 1.5cqw;
+  left: 50%;
+  width: 46cqw;
+  height: 26cqw;
+  margin-left: -23cqw;
+}
+
+.tile--final .art--bow::before,
+.tile--final .art--bow::after {
+  content: '';
+  position: absolute;
+  top: 3cqw;
+  width: 22cqw;
+  height: 16cqw;
+  border: 3.4cqw solid #e5c48c;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.4),
+    inset 0 0 0 1px rgb(255 245 215 / 0.7);
+}
+
+.tile--final .art--bow::before {
+  left: 0;
+  rotate: -22deg;
+}
+
+.tile--final .art--bow::after {
+  right: 0;
+  rotate: 22deg;
+}
+
+/* La estrella sobre el lazo */
+.tile--final .art--knot {
+  top: 6cqw;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  height: 12cqw;
+  margin-left: -6cqw;
+  color: #fff1c9;
+  filter: drop-shadow(0 0 2cqw rgb(255 224 150 / 0.95));
+}
+
+.tile--final .art--knot .icon {
+  width: 12cqw;
+  height: 12cqw;
+  fill: currentColor;
+  stroke: #b8935a;
+}
+
+/* El número va en un medallón de lámina dorada en el cruce de las cintas */
+.tile--final .tile__num {
+  top: 42%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 25cqw;
+  height: 25cqw;
+  border-radius: 50%;
+  font-size: 13cqw;
+  background-image: var(--foil);
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  color: var(--wine);
+  -webkit-text-fill-color: var(--wine);
+  box-shadow:
+    0 0 0 1cqw rgb(255 255 255 / 0.25),
+    0 1.2cqw 3cqw rgb(0 0 0 / 0.4),
+    inset 0 0 0 0.6cqw rgb(120 45 69 / 0.4);
+  translate: -50% -50%;
+}
+
+.tile--final.tile--available {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(243 221 176 / 0.95),
+    0 0 0 0 rgb(212 175 119 / 0),
+    var(--shadow-paper);
+}
+
+.tile--final .tile__label {
+  left: 25%;
+  right: 25%;
+  bottom: 6cqw;
+  font-size: clamp(1.15rem, 6.6cqw, 2.1rem);
+  border-radius: 6cqw;
+}
+
+.tile--final .tile__spark .icon {
+  width: 5cqw;
+  height: 5cqw;
+}
+
+.tile--final .tile__spark--0 {
+  top: 12cqw;
+  left: 14cqw;
+}
+
+.tile--final .tile__spark--1 {
+  top: 20cqw;
+  right: 12cqw;
+}
+
+.tile--final .tile__spark--2 {
+  top: auto;
+  bottom: 26cqw;
+  left: 10cqw;
+}
+
+/* Final bloqueada: malva suave, la lámina se intuye */
+.tile--final.tile--locked {
+  background: linear-gradient(160deg, #cdb2ba, #ae8c96);
+}
+
+.tile--final.tile--locked .tile__art {
+  opacity: 0.32;
+}
+
+.tile--final.tile--locked .tile__num {
+  top: 41%;
+  width: auto;
+  height: auto;
+  right: auto;
+  font-size: 24cqw;
+  background-image: var(--foil);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 0 rgb(74 31 45 / 0.35));
+  translate: -50% -50%;
+}
+
+.tile--final.tile--locked .tile__lock {
+  bottom: 8cqw;
+  width: 9cqw;
+  height: 9cqw;
+}
+
+.tile--final.tile--locked .tile__lock .icon {
+  width: 5.5cqw;
+  height: 5.5cqw;
+}
+
+/* ============================================================ ABIERTA == */
+
+/* Polaroid: marco blanco, foto, pie manuscrito y un corazón de recuerdo descubierto. */
+.tile--opened {
+  display: flex;
+  flex-direction: column;
+  padding: 5cqw 5cqw 0;
+  background: #fffdf9;
+  box-shadow:
+    0 1px 2px rgb(74 31 45 / 0.14),
+    0 12px 20px -10px rgb(74 31 45 / 0.4);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.tile--opened > * {
+  position: relative;
+}
+
+/* Cinta de papel que sujeta la foto */
+.tile--opened::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 1.2cqw;
+  left: 50%;
+  width: 24cqw;
+  height: 7cqw;
+  margin-left: -12cqw;
+  background: rgb(232 180 184 / 0.7);
+  box-shadow: 0 1px 2px rgb(74 31 45 / 0.18);
+  rotate: -3deg;
+}
+
+.tile__photo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 1.4cqw;
+  background: linear-gradient(135deg, var(--blush), var(--rose));
+  box-shadow: inset 0 0 0 1px rgb(74 31 45 / 0.14);
+}
+
+.tile__pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.tile__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile__photo-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--wine);
+  opacity: 0.55;
+}
+
+.tile__photo-empty .icon {
+  width: 22cqw;
+  height: 22cqw;
+}
+
+.tile__corner {
+  position: absolute;
+  z-index: 2;
+  top: 4cqw;
+  left: 4cqw;
+  display: grid;
+  place-items: center;
+  min-width: 15cqw;
+  height: 15cqw;
+  padding-inline: 2cqw;
+  border-radius: 999px;
+  background: rgb(255 251 245 / 0.94);
+  box-shadow: 0 1px 3px rgb(74 31 45 / 0.28);
+  font-size: 9.5cqw;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wine);
+}
+
+.tile__badge {
+  position: absolute;
+  z-index: 2;
+  right: 3cqw;
+  bottom: 3cqw;
+  display: grid;
+  place-items: center;
+  width: 14cqw;
+  height: 14cqw;
+  border-radius: 50%;
+  color: var(--cream);
+  background: var(--wine);
+  box-shadow:
+    0 0 0 0.9cqw #fffdf9,
+    0 2px 4px rgb(74 31 45 / 0.4);
+}
+
+.tile__badge .icon {
+  width: 7.5cqw;
+  height: 7.5cqw;
+}
+
+.tile__caption {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2.1em + 4cqw);
+  padding: 2.2cqw 1cqw 0;
+  font-size: clamp(0.98rem, 14cqw, 1.7rem);
+  line-height: 1.02;
+  color: var(--wine);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================ PENDIENTE == */
+
+/* Un borde dorado a trazos: "está en camino". */
+.tile--pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 6cqw 5cqw 4cqw;
+  border: 2px dashed rgb(184 147 90 / 0.9);
+  background: rgb(255 251 245 / 0.6);
+  box-shadow: none;
+}
+
+.tile--pending > * {
+  position: relative;
+}
+
+.tile--pending .tile__num {
+  font-size: 21cqw;
+}
+
+.tile__mark {
+  display: grid;
+  place-items: center;
+  color: var(--gold-deep);
+}
+
+.tile__mark .icon {
+  width: 9cqw;
+  height: 9cqw;
+}
+
+.tile__note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+  font-size: clamp(0.78rem, 11.4cqw, 1.2rem);
+  line-height: 1.02;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.tile--final.tile--pending {
+  gap: 3cqw;
+}
+
+.tile--final.tile--pending .tile__num {
+  font-size: 14cqw;
+  top: auto;
+  left: auto;
+  translate: none;
+  width: auto;
+  height: auto;
+  background-image: var(--foil-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  box-shadow: none;
+}
+
+.tile--final.tile--pending .tile__note {
+  max-width: 60cqw;
+  font-size: clamp(1rem, 5.2cqw, 1.5rem);
+}
+
+/* Opened final: el marco blanco también se adapta al formato apaisado */
+.tile--final.tile--opened .tile__caption {
+  font-size: clamp(1.1rem, 6.5cqw, 2rem);
+  min-height: calc(1.1em + 3cqw);
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.tile--final.tile--opened .tile__corner {
+  font-size: 5cqw;
+  min-width: 8cqw;
+  height: 8cqw;
+}
+
+.tile--final.tile--opened .tile__badge {
+  width: 8cqw;
+  height: 8cqw;
+}
+
+.tile--final.tile--opened .tile__badge .icon {
+  width: 4.2cqw;
+  height: 4.2cqw;
+}
+
+.tile--final.tile--opened .tile__photo-empty .icon {
+  width: 12cqw;
+  height: 12cqw;
+}
+
+.tile--final.tile--opened::before {
+  width: 14cqw;
+  height: 4cqw;
+  margin-left: -7cqw;
+}
+
+/* --------------------------------------------------------- menos movimiento -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tile--nudge {
+    animation: none;
+  }
+
+  .tile__spark {
+    animation: none;
+    opacity: 0.85;
+    transform: scale(0.8);
+  }
+}
+
+html[data-effects='off'] .tile__spark {
+  animation: none;
+  opacity: 0.85;
+  transform: scale(0.8);
+}
