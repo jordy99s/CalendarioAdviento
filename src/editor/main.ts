@@ -236,7 +236,7 @@ async function start(target: HTMLElement): Promise<void> {
   };
 
   function renderForm(): void {
-    formHost.replaceChildren(buildDayForm(env, content, config.signature));
+    formHost.replaceChildren(buildDayForm(env, content, config.signature, inCalendar.has(day)));
     preview.update(cleanDay(content));
     syncChrome();
     renderDayList();

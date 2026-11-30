@@ -272,18 +272,25 @@ export function blocksEditor(env: FormEnv, blocks: Block[], path: string, opts: 
 /* ------------------------------------------------------------------- el día -- */
 
 /** Formulario del día: edita `day` en el sitio. `signaturePlaceholder` es la firma general del calendario. */
-export function buildDayForm(env: FormEnv, day: DayContent, signaturePlaceholder: string): HTMLElement {
+export function buildDayForm(env: FormEnv, day: DayContent, signaturePlaceholder: string, canPublish = true): HTMLElement {
   const rec = day as unknown as Rec;
   const optional = (key: 'subtitle' | 'preview' | 'signature') => (v: string): void => {
     rec[key] = v;
   };
+  const stateSwitch = switchField('Estado', day.published, ['Borrador', 'Publicada'], (v) => {
+    day.published = v;
+    env.changed();
+  });
+  // Un día fuera del calendario (endDay / enableDay25) no se puede publicar; si ya lo estaba, sí se puede despublicar.
+  const blocked = !canPublish && !day.published;
+  if (blocked) {
+    stateSwitch.querySelector('input')!.disabled = true;
+    stateSwitch.append(h('p', { class: 'ed-field__help' }, 'Este día está fuera del calendario actual (revisa endDay / enableDay25 en calendar.json): solo se puede guardar como borrador.'));
+  }
   return h(
     'div',
     { class: 'ed-form' },
-    switchField('Estado', day.published, ['Borrador', 'Publicada'], (v) => {
-      day.published = v;
-      env.changed();
-    }),
+    stateSwitch,
     textField(env, { label: 'Título', path: 'title', required: true, value: day.title, onInput: (v) => { day.title = v; } }),
     textField(env, { label: 'Subtítulo', path: 'subtitle', value: day.subtitle ?? '', onInput: optional('subtitle') }),
     textField(env, {
@@ -291,7 +298,7 @@ export function buildDayForm(env: FormEnv, day: DayContent, signaturePlaceholder
       path: 'preview',
       value: day.preview ?? '',
       onInput: optional('preview'),
-      help: 'Una frase corta para el álbum (opcional).',
+      help: 'Opcional. Se guarda para uso futuro; por ahora no se muestra en la casilla (esta muestra portada y título).',
     }),
     mediaField(env, { label: 'Portada', path: 'cover', kind: 'image', value: day.cover ?? '', onInput: (v) => { rec.cover = v; }, help: 'La foto de la casilla una vez abierta.' }),
     textField(env, { label: 'Firma', path: 'signature', value: day.signature ?? '', onInput: optional('signature'), placeholder: signaturePlaceholder, help: 'Si la dejas vacía se usa la firma general del calendario.' }),

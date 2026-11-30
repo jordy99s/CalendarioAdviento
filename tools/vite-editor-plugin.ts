@@ -9,6 +9,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { validateDay } from '../src/content/validate';
+import { calendarDays } from '../src/core/time';
+import { loadCalendarConfig } from './content/pipeline';
 
 export const MAX_BODY_BYTES = 25 * 1024 * 1024;
 export const MAX_DAY = 25;
@@ -207,7 +209,17 @@ export function handleSaveDay(root: string, day: number, body: unknown): Handler
     return { status: 200, body: { ok: true, status: 'draft', moved: [], warnings: result.ok ? [] : result.errors } };
   }
 
-  if (!result.ok) return { status: 422, body: { errors: result.errors } };
+  // Solo se publican días que el calendario realmente muestra (endDay / enableDay25).
+  let outside = false;
+  try {
+    outside = !calendarDays(loadCalendarConfig(path.join(root, 'content'))).includes(day);
+  } catch (e) {
+    return { status: 500, body: { error: `No se pudo leer content/calendar.json: ${(e as Error).message}` } };
+  }
+  if (!result.ok || outside) {
+    const errors = [...(result.ok ? [] : result.errors), ...(outside ? [`day: el día ${day} no forma parte del calendario`] : [])];
+    return { status: 422, body: { errors } };
+  }
   const content = result.value;
   const plan = planMedia(root, day, content);
   let moved: string[];

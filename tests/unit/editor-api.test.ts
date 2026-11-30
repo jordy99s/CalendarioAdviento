@@ -17,7 +17,17 @@ import {
 import { cleanDay, emptyDay, groupErrors } from '../../src/editor/content';
 import { applyMarkdownAction } from '../../src/editor/markdown-tools';
 import type { DayContent } from '../../src/content/types';
-import { mkTmp, writeFile, writeJson } from '../helpers/content-fixture';
+import type { CalendarConfig } from '../../src/content/types';
+import { mkTmp as rawTmp, writeFile, writeJson } from '../helpers/content-fixture';
+
+const baseConfig = (): CalendarConfig => JSON.parse(fs.readFileSync('tests/fixtures/content/calendar.json', 'utf8')) as CalendarConfig;
+
+/** Carpeta temporal con un content/calendar.json válido (la API de publicación lo consulta). */
+const mkTmp = (): string => {
+  const root = rawTmp();
+  writeJson(path.join(root, 'content', 'calendar.json'), baseConfig());
+  return root;
+};
 
 const day = (n: number, over: Partial<DayContent> = {}): DayContent => ({
   day: n,
@@ -56,6 +66,19 @@ describe('dayFilePaths', () => {
 });
 
 describe('handleSaveDay', () => {
+  test('publicar un día fuera del calendario → 422; como borrador sí se guarda; con enableDay25 el 25 se publica', () => {
+    const root = mkTmp();
+    const r = handleSaveDay(root, 25, day(25, { published: true }));
+    expect(r.status).toBe(422);
+    expect((r.body as { errors: string[] }).errors).toContain('day: el día 25 no forma parte del calendario');
+    expect(fs.existsSync(dayFilePaths(root, 25).published)).toBe(false);
+    expect(handleSaveDay(root, 25, day(25, { published: false })).status).toBe(200);
+    writeJson(path.join(root, 'content', 'calendar.json'), { ...baseConfig(), enableDay25: true });
+    expect(handleSaveDay(root, 25, day(25, { published: true })).status).toBe(200);
+    writeJson(path.join(root, 'content', 'calendar.json'), { ...baseConfig(), endDay: 10 });
+    expect(handleSaveDay(root, 11, day(11, { published: true })).status).toBe(422);
+  });
+
   test('publicar con un body inválido → 422 con errors y no escribe nada', () => {
     const root = mkTmp();
     const r = handleSaveDay(root, 3, { day: 3, published: true, title: '', blocks: [] });
