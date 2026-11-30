@@ -125,9 +125,9 @@ Levanta el servidor de desarrollo y abre `editor.html` en tu navegador. **Solo f
 Qué ofrece:
 
 - Lista de los días 1 a 25 con su estado: publicado (●), borrador (◐) o vacío (○), y la fecha de desbloqueo.
-- Formulario del día: Borrador/Publicada, título, subtítulo, texto de previsualización, portada, firma y la lista de bloques (agregar, reordenar con ↑ ↓, eliminar). Subir imágenes, audios y videos desde el mismo formulario.
+- Formulario del día: Borrador/Publicada, título, subtítulo, texto de previsualización (se guarda, pero por ahora no se muestra), portada, firma y la lista de bloques (agregar, reordenar con ↑ ↓, eliminar). Subir imágenes, audios y videos desde el mismo formulario.
 - Vista previa en vivo: la casilla abierta y la sorpresa completa en un marco de teléfono de 390 px.
-- **Guardar** (con los errores de validación junto a cada campo), **Validar**, **Exportar JSON**, **Importar JSON** y **Eliminar día**.
+- Botones: **Guardar borrador** / **Guardar y publicar** (es el mismo botón: cambia de nombre según el interruptor Borrador/Publicada), **Validar**, **Exportar JSON**, **Importar JSON** y **Eliminar día**. Los errores de validación aparecen junto a cada campo.
 
 Flujo **borrador → publicado**:
 
@@ -136,13 +136,15 @@ Flujo **borrador → publicado**:
 | Borrador (Publicada desactivada) | `drafts/day-XX.json` | `drafts/media/day-XX/` | No (`drafts/` está en `.gitignore`) |
 | Publicada | `content/days/day-XX.json` | `content/media/day-XX/` | Sí |
 
-Al guardar como **Publicada**, el editor mueve el JSON a `content/days/`, borra el borrador y mueve a `content/media/day-XX/` toda la media que el día usa y que estaba en `drafts/media/day-XX/`. Al volver a guardar como borrador, el JSON vuelve a `drafts/`. Si abres el editor fuera de `npm run editor`, Guardar y Subir se desactivan y solo quedan Importar y Exportar.
+Los **borradores se guardan aunque estén incompletos** (los problemas salen como avisos en el resumen, sin impedir guardar). **Publicar y exportar sí son estrictos**: con errores pendientes no se publica ni se exporta nada. Además, solo se pueden publicar los días que el calendario muestra (hasta `endDay`, o el 25 con `enableDay25`); para los demás el interruptor queda desactivado y solo cabe el borrador.
+
+Al guardar como **Publicada**, el editor mueve el JSON a `content/days/`, borra el borrador y mueve a `content/media/day-XX/` toda la media que el día usa y que estaba en `drafts/media/day-XX/`. Al volver a guardar como borrador, el JSON vuelve a `drafts/`. Si abres el editor fuera de `npm run editor` (modo sin conexión), **Guardar, Eliminar y Subir** se desactivan y solo quedan Importar y Exportar.
 
 ## Crear una sorpresa
 
-**Con el editor (recomendado):** `npm run editor` → elige el día → agrega bloques → revisa la vista previa → activa **Publicada** → **Guardar**.
+**Con el editor (recomendado):** `npm run editor` → elige el día → agrega bloques → revisa la vista previa → activa **Publicada** → **Guardar y publicar**.
 
-**A mano:** crea `content/days/day-07.json` (dos dígitos, siempre `day-XX.json`). Puedes partir de `content/demo/day-01.json` como plantilla (después copia y edita; los de `demo/` nunca se publican).
+**A mano:** crea `content/days/day-07.json` (dos dígitos, siempre `day-XX.json`). Puedes partir de `content/demo/day-01.json` como plantilla (los de `demo/` nunca se publican). Al copiarla a `content/days/` **quita o reemplaza `cover`** (la multimedia de la demo no está en `content/media`, así que la validación fallaría) y **cada texto entre corchetes** (`[Demo]`…); deja `"published": true` solo cuando esté lista.
 
 ```json
 {
@@ -151,7 +153,7 @@ Al guardar como **Publicada**, el editor mueve el JSON a `content/days/`, borra 
   "title": "Título de la sorpresa",
   "subtitle": "Una línea opcional",
   "cover": "media/day-07/portada.jpg",
-  "preview": "Texto breve que aparece al lado de la casilla abierta",
+  "preview": "Texto breve (opcional; se guarda, pero todavía no se muestra)",
   "blocks": [
     { "type": "text", "content": "Un mensaje con **negrita** y *cursiva*." },
     { "type": "image", "src": "media/day-07/foto.jpg", "alt": "Descripción de la foto", "caption": "Pie de foto" }
@@ -164,10 +166,11 @@ Reglas:
 
 - `day` debe coincidir con el nombre del archivo (`day-07.json` → `7`).
 - `title` es obligatorio. `subtitle`, `cover`, `preview` y `signature` son opcionales; sin `signature` se usa la de `calendar.json`.
+- `preview` se guarda para uso futuro y **por ahora no se muestra**: la casilla enseña la portada y el título.
 - Un día con `published: true` necesita al menos un bloque. Con `published: false` no se despliega nunca.
 - Las rutas de media empiezan con `media/` (por ejemplo `media/day-07/foto.jpg`, que corresponde al archivo `content/media/day-07/foto.jpg`) o son URL `https://`. No se admiten `..`.
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
-- Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan.
+- Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
 ### Los 9 tipos de bloque
 
@@ -187,15 +190,15 @@ La guía rápida repite esta tabla con ejemplos más completos.
 
 ## Editar una sorpresa
 
-- **Publicada:** ábrela en el editor (clic en el día), cambia lo que necesites y **Guardar**. O edita `content/days/day-XX.json` a mano.
-- **Volverla borrador** (para retirarla del sitio): desactiva Publicada y guarda, o pon `"published": false`. En el siguiente despliegue deja de estar en el sitio.
+- **Publicada:** ábrela en el editor (clic en el día), cambia lo que necesites y **Guardar y publicar**. O edita `content/days/day-XX.json` a mano.
+- **Volverla borrador** (para retirarla del sitio): desactiva Publicada y guarda, o pon `"published": false`. En el siguiente despliegue deja de estar en el sitio. Ojo: su multimedia **se queda en `content/media/`** (sigue en git y, por tanto, pública en GitHub); bórrala a mano si no debe verse. Si ella ya había abierto ese día, la casilla vuelve a mostrarse como "preparándose" hasta que lo publiques otra vez (su progreso se conserva).
 - **Quitarla del todo:** **Eliminar día** en el editor (borra el JSON; la media no se toca) o borra el archivo.
 - Después de cualquier cambio: `git add content && git commit -m "…" && git push`. Quien ya abrió ese día lo verá actualizado la próxima vez que lo abra; el progreso no se reinicia al cambiar contenido.
 - Valida siempre antes de subir: `npm run validate:content`.
 
 ## Imágenes
 
-- Van en `content/media/day-XX/` y se citan como `media/day-XX/nombre.jpg`. Formatos permitidos en el editor: `jpg`, `jpeg`, `png`, `webp`, `gif`, `svg`.
+- Van en `content/media/day-XX/` y se citan como `media/day-XX/nombre.jpg`. Formatos permitidos en el editor: `jpg`, `jpeg`, `png`, `webp`, `gif`, `svg`. Las fotos del iPhone en formato **HEIC no se aceptan**: expórtalas o conviértelas a JPG antes (por ejemplo, al compartirlas desde Fotos elige el formato "Más compatible", o ábrelas en el Mac o en Windows y expórtalas como JPG).
 - Las que subas con el **editor** se comprimen solas en tu navegador: lado mayor máximo 1600 px y JPEG con calidad 0.82 (GIF y SVG se dejan tal cual; si la compresión no reduce el peso se conserva el original). Los nombres se limpian a minúsculas, números, `-`, `_` y `.`.
 - Si las pones a mano, redúcelas antes (una foto de teléfono de 5 MB tarda en cargar con datos móviles). Apunta a menos de 400 KB por foto.
 - Las imágenes se cargan de forma diferida y se pueden ampliar al tocarlas.
@@ -246,28 +249,28 @@ git commit -m "Sorpresa día 7"
 git push
 ```
 
-Al hacer push a `main`, GitHub Actions valida, prueba, construye y despliega. El sitio se actualiza en unos 2 minutos: revisa la pestaña **Actions** del repositorio y recarga.
+Al hacer push a `main`, GitHub Actions valida, prueba, construye y despliega. El sitio se actualiza en unos **4 a 8 minutos** (el flujo ejecuta pruebas y build antes de publicar): revisa la pestaña **Actions** del repositorio y recarga.
 
 Cómo decide el build qué incluir:
 
 - Solo los días con `published: true` cuyo desbloqueo ocurra como máximo **1 día después de ahora** (`buildLookaheadDays`). Un día más lejano no se copia al sitio aunque esté en el repositorio.
-- El flujo de despliegue también se ejecuta **cada noche a las 00:05 hora de Managua** (`cron: '5 6 * * *'`, hora UTC). Así, un día que subiste con antelación aparece solo cuando se acerca su fecha, sin que tengas que hacer nada.
+- El flujo de despliegue también se ejecuta **cada noche a las 00:05 hora de Managua** (`cron: '5 6 * * *'`, hora UTC). Así, un día que subiste con antelación aparece solo cuando se acerca su fecha, sin que tengas que hacer nada. Esa ejecución nocturna **no corre las E2E** (validación, tipos, pruebas unitarias, build y `verify:dist` sí); si falla, vuelve a lanzarla desde *Actions* → el flujo → *Run workflow*.
 - Puedes lanzarlo a mano desde Actions → el flujo de despliegue → *Run workflow* (`workflow_dispatch`).
 - Un día desbloqueado cuyo JSON no está desplegado se ve como "pendiente" ("Estoy preparando algo especial para ti…") hasta que lo publiques; después, ella puede abrirlo cuando vuelva.
 
-Recomendación: mantén las sorpresas futuras como **borradores** (carpeta `drafts/`, que git ignora) y publica cada una cerca de su fecha, idealmente ese mismo día o la noche anterior. Si el repositorio es público (necesario en una cuenta gratuita), lo que subas antes de tiempo se puede leer en GitHub. Detalles en [Limitaciones de privacidad](#limitaciones-de-privacidad-y-seguridad).
+Recomendación: mantén las sorpresas futuras como **borradores** (carpeta `drafts/`, que git ignora) y publica cada una cerca de su fecha, idealmente la noche anterior o, como muy tarde, **30 minutos antes de la medianoche** (con `buildLookaheadDays: 1` el archivo del día siguiente se despliega por adelantado, y la ejecución nocturna de las 00:05 también lo incluye; si lo subes a las 23:55, el despliegue de 4 a 8 minutos puede no estar listo cuando ella abra la casilla). Si el repositorio es público (necesario en una cuenta gratuita), lo que subas antes de tiempo se puede leer en GitHub. Detalles en [Limitaciones de privacidad](#limitaciones-de-privacidad-y-seguridad).
 
 ## Modificar el diseño
 
 - **Colores:** `theme.colors` en `content/calendar.json` (`rose`, `blush`, `wine`, `red`, `cream`, `gold`, todos `#RRGGBB`). Se aplican al cargar la página.
 - **Tokens de diseño:** `src/styles/tokens.css` define variables CSS: colores de marca, tinta (`--ink`, `--ink-soft`), lámina dorada, sombras, radios (`--radius-s/m/l`), espaciado (`--space-1…8`), tipografías (`--font-display`, `--font-body`, `--font-hand`), duraciones (`--dur-1…3`) y medidas de estructura (`--tap`, `--dock-h`). Los valores de ese archivo son el respaldo de los colores de `calendar.json`.
 - **Contraste:** el dorado y el rosa son decorativos. El texto sobre fondo crema debe usar `--ink` o `--wine`; si cambias la paleta, comprueba que siguen legibles.
-- **Efectos:** `effects.snow`, `effects.lights` y `effects.particles` en `calendar.json`. Quien visita puede además elegir "Reducir efectos", y se respeta la preferencia de movimiento reducido del sistema.
+- **Efectos:** `effects.snow` (nieve), `effects.lights` (luces) y `effects.particles` (corazones y destellos al abrir una sorpresa y lluvia de corazones de la celebración final) en `calendar.json`; en `false` cada uno se apaga por completo. Quien visita puede además elegir "Reducir efectos", y se respeta la preferencia de movimiento reducido del sistema.
 - **Textos de la interfaz:** casi todo sale de `calendar.json`; unas pocas etiquetas menores ("Cerrar", "Álbum"…) están en `src/ui/strings.ts`.
 
 ## Configuración
 
-Todo está en `content/calendar.json`. Tras editarlo, ejecuta `npm run validate:content`.
+Todo está en `content/calendar.json`. Tras editarlo, ejecuta `npm run validate:content`. Los campos de fecha (`year`, `month`, `startDay`, `endDay`, `enableDay25`, `order`, `timezone`, `unlockTime`) se pueden cambiar con seguridad: las pruebas automáticas usan su propio calendario de prueba y no dependen de este archivo.
 
 | Campo | Qué hace |
 |---|---|
@@ -295,10 +298,10 @@ Todo está en `content/calendar.json`. Tras editarlo, ejecuta `npm run validate:
 | `messages.allOpened.title` · `message` | Celebración al descubrirlo todo. `message` quedó como `[Escribe aquí tu mensaje final]`: reemplázalo. |
 | `messages.christmas` | Encabezado de la sorpresa final. |
 | `music.src` · `music.title` | Música ambiental opcional (`null` = sin música). |
-| `effects.snow` · `lights` · `particles` | Activa o apaga nieve, luces y partículas. |
+| `effects.snow` · `lights` · `particles` | Activa o apaga nieve, luces y partículas (corazones y destellos al abrir una sorpresa y en la celebración final). |
 | `theme.colors.*` | Los seis colores de marca (ver [Modificar el diseño](#modificar-el-diseño)). |
 
-`validate:content` avisa (sin fallar) de los textos que sigan entre corchetes. Quita todos los avisos antes del 1 de diciembre.
+`validate:content` solo avisa de los textos que sigan entre corchetes mientras no haya sorpresas publicadas; con al menos un día publicado, esos textos provisionales son un **error** y el despliegue se bloquea. Reemplaza `signature` y `messages.allOpened.message` antes de publicar la primera sorpresa.
 
 ## Simulación
 
@@ -320,7 +323,7 @@ npm run test:e2e       # extremo a extremo (Playwright) sobre un build con conte
 npm run check          # validate:content + typecheck + test + build + verify:dist
 ```
 
-La primera vez que uses Playwright instala el navegador: `npx playwright install chromium`. También existen `npm run typecheck`, `npm run validate:content` y `npm run verify:dist`. Las pruebas E2E fijan el reloj, así que cubren la medianoche en vivo, otra zona horaria, LocalStorage manipulado y la vista móvil. El flujo de GitHub Actions ejecuta todo esto en cada despliegue y no publica si algo falla.
+La primera vez que uses Playwright instala el navegador: `npx playwright install chromium`. También existen `npm run typecheck`, `npm run validate:content` y `npm run verify:dist`. Las pruebas E2E fijan el reloj, así que cubren la medianoche en vivo, otra zona horaria, LocalStorage manipulado y la vista móvil. El flujo de GitHub Actions ejecuta todo esto en cada push (la ejecución nocturna omite las E2E) y no publica si algo falla.
 
 ## Despliegue en GitHub Pages
 
@@ -337,7 +340,7 @@ La primera vez que uses Playwright instala el navegador: `npx playwright install
 4. El push dispara `.github/workflows/deploy.yml`. Sigue el progreso en la pestaña **Actions**.
 5. **URL final:** `https://USUARIO.github.io/REPOSITORIO/`.
 
-El flujo se ejecuta en cada push a `main`, a mano (`workflow_dispatch`) y cada noche a las 00:05 de Managua. Hace: `npm ci` → `validate:content` → `typecheck` → `npm test` → E2E con Playwright → `build` → `verify:dist` → publica `dist/`. Si falla cualquier paso, no se despliega y la versión anterior sigue en línea (si fallan las E2E, el informe de Playwright queda como artefacto de la ejecución).
+El flujo se ejecuta en cada push a `main`, a mano (`workflow_dispatch`) y cada noche a las 00:05 de Managua. Hace: `npm ci` → `validate:content` → `typecheck` → `npm test` → E2E con Playwright (la ejecución nocturna las omite) → `build` → `verify:dist` → publica `dist/`. Si falla cualquier paso, no se despliega y la versión anterior sigue en línea (si fallan las E2E, el informe de Playwright queda como artefacto de la ejecución).
 
 ## Limitaciones de privacidad y seguridad
 
@@ -364,12 +367,13 @@ Lee esto una vez con calma; es lo que conviene saber antes de poner fotos reales
 | Síntoma | Qué revisar |
 |---|---|
 | La sorpresa de hoy no aparece (casilla "pendiente") | 1) ¿Tiene `"published": true`? 2) ¿El archivo se llama `day-XX.json` y `day` coincide? 3) ¿Pasó ya su fecha (o está a un día como máximo)? 4) ¿Hiciste `git push` a `main` y terminó la Action en verde (pestaña **Actions**)? 5) `npm run validate:content` sin errores. |
-| La Action falla | Abre la ejecución: casi siempre es un error de validación del JSON (te dice el archivo y el campo) o una media que no existe. Corrige, vuelve a hacer push. |
+| La Action falla | Abre la ejecución: casi siempre es un error de validación del JSON (te dice el archivo y el campo), una media que no existe o textos provisionales (`[…]`) en `calendar.json`. Corrige, vuelve a hacer push. Si fue la ejecución nocturna, relánzala desde *Actions* → *Run workflow*. |
+| La Action falla tras editar `calendar.json` | Ejecuta `npm run check` en tu computadora y lee el error: te dice qué validación o prueba no pasa. |
 | Una casilla sigue bloqueada aunque ya es la fecha | La hora la decide el reloj del dispositivo en zona Managua. Comprueba que el teléfono tenga fecha y hora automáticas. Recarga. |
 | Un video de YouTube no se reproduce | Probablemente el autor desactivó el embebido: usa el enlace "Ver en YouTube" o elige otro video. Comprueba que la URL sea válida (el editor lo indica). |
 | Las imágenes no cargan | La ruta debe empezar con `media/` y apuntar a un archivo de `content/media/` (mayúsculas y minúsculas importan en Pages). Ejecuta `npm run validate:content`. |
 | Página en blanco o solo el README en Pages | *Settings → Pages → Source* no está en **GitHub Actions**. |
-| Veo la versión vieja después de publicar | Caché: recarga forzada (Ctrl+Shift+R, Cmd+Shift+R, o en el móvil cierra y reabre la pestaña). Espera ~2 minutos tras el push. |
+| Veo la versión vieja después de publicar | Caché: recarga forzada (Ctrl+Shift+R, Cmd+Shift+R, o en el móvil cierra y reabre la pestaña). Espera unos 4 a 8 minutos tras el push (lo que tarda la Action). |
 | `npm run dev` falla al arrancar | Comprueba `node -v` (≥ 20.13) y vuelve a ejecutar `npm install`. |
 | `npm run verify:dist` falla | Hay un borrador, un día no desbloqueado o una herramienta de desarrollo en `dist/`. El mensaje indica cuál. No lo evites: es lo que protege las sorpresas futuras. |
 | Se perdió el progreso | Datos del navegador borrados o dispositivo distinto (ver [Limitaciones de LocalStorage](#limitaciones-de-localstorage)). |
