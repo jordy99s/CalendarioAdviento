@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { contentPlugin } from './tools/vite-content-plugin';
 
 export default defineConfig({
   base: './',
-  plugins: [], // T5: contentPlugin, T11: editorPlugin
+  plugins: [contentPlugin()], // T11: editorPlugin
   build: {
     assetsDir: '_app',
     outDir: process.env.OUT_DIR ?? 'dist',
