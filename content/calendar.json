@@ -1,9 +1,9 @@
 {
   "id": "nuestro-diciembre-2026",
-  "title": "Nuestro diciembre",
+  "title": "Mi Sharita",
   "subtitle": "Una pequeña sorpresa para cada día de diciembre",
-  "herName": "mi amor",
-  "signature": "[Tu firma]",
+  "herName": "mi papita hermosa",
+  "signature": "Jordy V.",
   "year": 2026,
   "month": 12,
   "startDay": 1,
@@ -14,11 +14,11 @@
   "order": "chronological",
   "buildLookaheadDays": 1,
   "welcome": {
-    "title": "Nuestro diciembre",
-    "subtitle": "24 días, 24 pequeñas razones para recordarte lo especial que eres para mí.",
+    "title": "Mi Sharita",
+    "subtitle": "24 días, 24 pequeñas razones para recordarle lo especial que es para mí.",
     "paragraphs": [
-      "Cada día de diciembre encontrarás una pequeña sorpresa que he preparado pensando en ti. Algunas serán recuerdos, otras palabras que quizás no te digo lo suficiente, y otras simplemente pequeños motivos para hacerte sonreír.",
-      "Espero que disfrutes descubriéndolas tanto como yo disfruto preparándolas para ti."
+      "Cada día de diciembre encontrará una pequeña sorpresa que he preparado pensando en usted. Algunas serán recuerdos, otras palabras que quizás no le digo lo suficiente, y otras simplemente pequeños motivos para hacerla sonreír.",
+      "Espero que disfrute descubriéndolas tanto como yo disfruto preparándolas para usted."
     ],
     "signoff": "Con todo mi amor.",
     "button": "Comenzar nuestra historia"
@@ -33,12 +33,12 @@
     "pending": ["Estoy preparando algo especial para ti. Vuelve un poquito más tarde."],
     "available": ["¡Ábreme, amor!"],
     "secondary": [
-      "Cada día de diciembre es una excusa más para pensar en ti.",
-      "Lo mejor de este diciembre es compartirlo contigo.",
-      "Hoy también te elijo a ti."
+      "Cada día de diciembre es una excusa más para pensar en usted.",
+      "Lo mejor de este diciembre es compartirlo con usted.",
+      "Hoy también la elijo a usted."
     ],
     "beforeStart": "Nuestro diciembre está a punto de comenzar…",
-    "afterEnd": "Diciembre terminó, pero cada sorpresa sigue aquí para ti.",
+    "afterEnd": "Diciembre terminó, pero cada sorpresa sigue aquí para usted.",
     "allOpened": {
       "title": "Descubriste todas nuestras sorpresas",
       "message": "[Escribe aquí tu mensaje final]"
