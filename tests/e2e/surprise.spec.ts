@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { blockYouTube, modal, progressData, progressText, start, tile } from './helpers';
+import { blockYouTube, modal, progressData, progressText, start, STORAGE_KEY, tile } from './helpers';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -92,4 +92,51 @@ test('12. extra: con efectos activados la secuencia de apertura se ve y se puede
   await modal(page).getByRole('button', { name: 'Saltar' }).click();
   await expect(modal(page).getByText('Primer párrafo de la carta de prueba.')).toBeVisible();
   await expect(modal(page).locator('.opening-stage')).toHaveCount(0);
+});
+
+test('13. pregunta: responder Sí, recargar y reabrir la recuerda; cambiar a No también persiste', async ({ page }) => {
+  await start(page, { time: '2026-12-04T10:00:00-06:00' });
+  const answers = (): Promise<Record<string, string>> =>
+    page.evaluate((key) => (JSON.parse(window.localStorage.getItem(key) ?? '{}') as { answers?: Record<string, string> }).answers ?? {}, STORAGE_KEY);
+  const yes = () => modal(page).getByRole('button', { name: '¡Sí!' });
+  const no = () => modal(page).getByRole('button', { name: 'No', exact: true });
+
+  await tile(page, 4).click();
+  await expect(modal(page).getByRole('heading', { name: '¿Quieres pasar la Navidad conmigo?' })).toBeVisible();
+  await expect(yes()).toHaveAttribute('aria-pressed', 'false');
+  await expect(no()).toHaveAttribute('aria-pressed', 'false');
+  await expect(modal(page).getByText('Tu respuesta quedó guardada')).toBeHidden();
+
+  await yes().click();
+  await expect(yes()).toHaveAttribute('aria-pressed', 'true');
+  await expect(modal(page).getByText('Entonces es una cita de prueba.')).toBeVisible();
+  await expect(modal(page).getByText('Tu respuesta quedó guardada')).toBeVisible();
+  expect(await answers()).toEqual({ '4:pregunta': 'yes' });
+
+  // Cierra, recarga la página y vuelve a abrir el día: la respuesta sigue ahí, sin animación.
+  await modal(page).getByRole('button', { name: 'Cerrar' }).click();
+  await expect(modal(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.grid .tile')).toHaveCount(24);
+  await tile(page, 4).click();
+  await expect(yes()).toHaveAttribute('aria-pressed', 'true');
+  await expect(no()).toHaveAttribute('aria-pressed', 'false');
+  await expect(modal(page).getByText('Entonces es una cita de prueba.')).toBeVisible();
+  await expect(modal(page).locator('.ask__burst')).toHaveCount(0);
+
+  // Cambiar de opinión: "Cambiar mi respuesta" y luego No.
+  await modal(page).getByRole('button', { name: 'Cambiar mi respuesta' }).click();
+  await expect(yes()).toBeFocused();
+  await expect(yes()).toHaveAttribute('aria-pressed', 'false');
+  expect(await answers()).toEqual({});
+  await no().click();
+  await expect(no()).toHaveAttribute('aria-pressed', 'true');
+  await expect(modal(page).getByText('Está bien, de prueba.')).toBeVisible();
+  expect(await answers()).toEqual({ '4:pregunta': 'no' });
+
+  await page.reload();
+  await expect(page.locator('.grid .tile')).toHaveCount(24);
+  await tile(page, 4).click();
+  await expect(no()).toHaveAttribute('aria-pressed', 'true');
+  await expect(yes()).toHaveAttribute('aria-pressed', 'false');
 });

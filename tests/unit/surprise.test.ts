@@ -200,6 +200,43 @@ describe('abrir una sorpresa', () => {
   });
 });
 
+describe('bloque pregunta dentro de la sorpresa', () => {
+  const withQuestion = (day: number): DayContent =>
+    makeDay(day, { title: `Título ${day}`, blocks: [{ type: 'question', question: '¿Me acompañas?', yesReply: 'Qué alegría', id: 'cena' }] });
+  const yesBtn = (): HTMLButtonElement => modalEl()!.querySelector<HTMLButtonElement>('button.ask__opt--yes')!;
+
+  it('guarda la respuesta en el progreso de ese día y la restaura al reabrir', async () => {
+    vi.mocked(loadDay).mockImplementation(async (entry) => withQuestion(entry.day));
+    const { root, store } = mount();
+    tile(root, 2).click();
+    await vi.waitFor(() => expect(modalEl()!.textContent).toContain('¿Me acompañas?'));
+    expect(store.answer(2, 'cena')).toBeNull();
+    yesBtn().click();
+    expect(store.answer(2, 'cena')).toBe('yes');
+    expect(store.answer(1, 'cena')).toBeNull();
+    expect(yesBtn().getAttribute('aria-pressed')).toBe('true');
+
+    modalEl()!.querySelector<HTMLButtonElement>('.modal__close')!.click();
+    tile(root, 2).click();
+    await vi.waitFor(() => expect(modalEl()!.textContent).toContain('¿Me acompañas?'));
+    expect(yesBtn().getAttribute('aria-pressed')).toBe('true');
+    expect(modalEl()!.querySelector('.ask__msg')!.textContent).toBe('Qué alegría');
+  });
+
+  it('muestra una respuesta guardada antes (otra sesión) y "Cambiar" la borra del progreso', async () => {
+    vi.mocked(loadDay).mockImplementation(async (entry) => withQuestion(entry.day));
+    const store = createProgressStore(config.id, null);
+    store.markOpened(2, new Date('2026-12-02T12:00:00Z'));
+    store.setAnswer(2, 'cena', 'no');
+    const { root } = mount({ store });
+    tile(root, 2).click();
+    await vi.waitFor(() => expect(modalEl()!.textContent).toContain('¿Me acompañas?'));
+    expect(modalEl()!.querySelector('button.ask__opt--no')!.getAttribute('aria-pressed')).toBe('true');
+    modalEl()!.querySelector<HTMLButtonElement>('button.ask__change')!.click();
+    expect(store.answer(2, 'cena')).toBeNull();
+  });
+});
+
 describe('celebración al descubrir todo', () => {
   function allButLast(): { store: ProgressStore; days: number[] } {
     const store = createProgressStore(config.id, null);

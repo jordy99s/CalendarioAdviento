@@ -1,6 +1,6 @@
 /*
  * Bloques de contenido: texto, foto (Polaroid), galería, YouTube, video, nota de voz,
- * carta, cita, enlace en cinta y visor ampliado. Papelería de invierno:
+ * carta, cita, pregunta (Sí / No), enlace en cinta y visor ampliado. Papelería de invierno:
  * crema, tinta borgoña, lámina dorada (solo decorativa), sellos de cera.
  */
 
@@ -680,6 +680,265 @@
 .quote__cite::before {
   content: '\2014\00a0';
   color: var(--gold-deep);
+}
+
+/* ------------------------------------------------------------ pregunta -- */
+
+/* Tarjeta de papel con una ramita de pino y dos grandes botones (Sí / No). */
+.ask {
+  position: relative;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: calc(var(--space-7) + var(--space-2)) var(--space-5) var(--space-6);
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(248 225 231 / 0.8), transparent 70%),
+    var(--paper);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.ask::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(212 175 119 / 0.65); /* decorativo */
+  border-radius: calc(var(--radius-l) - 5px);
+  pointer-events: none;
+}
+
+/* Ramita de pino con tres bolitas (decorativa). */
+.ask__sprig {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 190px;
+  height: 54px;
+  pointer-events: none;
+}
+
+.ask__sprig svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ask__eyebrow {
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: 1.7rem;
+}
+
+.ask__q {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 7vw, 2.3rem);
+  line-height: 1.12;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.ask__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.ask__opt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-m);
+  font: 700 1.15rem/1.2 var(--font-body);
+  color: var(--wine);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(212 175 119 / 0.75),
+    var(--shadow-paper);
+  cursor: pointer;
+  transition:
+    transform var(--dur-2) var(--ease-soft),
+    box-shadow var(--dur-2) var(--ease-soft),
+    background var(--dur-2) var(--ease-soft),
+    opacity var(--dur-2) var(--ease-soft);
+}
+
+.ask__opt svg {
+  width: 46px;
+  height: 46px;
+}
+
+.ask__label {
+  overflow-wrap: anywhere;
+}
+
+.ask__opt:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .ask__opt:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold-dark),
+      var(--shadow-lift);
+  }
+}
+
+.ask__opt--yes[aria-pressed='true'] {
+  color: var(--cream);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 60%),
+    var(--red);
+  box-shadow:
+    inset 0 0 0 2px var(--gold-light),
+    var(--shadow-lift);
+}
+
+.ask__opt--no[aria-pressed='true'] {
+  color: var(--cream);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 60%),
+    var(--wine);
+  box-shadow:
+    inset 0 0 0 2px var(--gold-light),
+    var(--shadow-lift);
+}
+
+/* Contestada: la opción que no eligió se atenúa. */
+.ask[data-answered] .ask__opt[aria-pressed='false'] {
+  opacity: 0.45;
+}
+
+/* Sello dorado con ✓ sobre la opción elegida. */
+.ask__tick {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--foil);
+  box-shadow: 0 2px 6px rgb(74 31 45 / 0.35);
+  color: var(--wine);
+  scale: 0;
+  transition: scale var(--dur-2) var(--ease-soft);
+}
+
+.ask__opt[aria-pressed='true'] .ask__tick {
+  scale: 1;
+}
+
+/* La respuesta se despliega con una transición de altura (0fr → 1fr). */
+.ask__reply {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease-soft);
+}
+
+.ask[data-answered] .ask__reply {
+  grid-template-rows: 1fr;
+}
+
+.ask__reply > div {
+  overflow: hidden;
+}
+
+/* Plegada, no debe poder enfocarse ni leerse (refuerza el atributo inert). */
+.ask:not([data-answered]) .ask__reply > div {
+  visibility: hidden;
+}
+
+.ask__msg {
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Sin mensaje, el aviso de guardado necesita su propio aire arriba. */
+.ask__saved {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.ask__msg + .ask__saved {
+  margin-top: 0;
+}
+
+.ask__heart {
+  width: 14px;
+  height: 14px;
+  color: var(--red);
+}
+
+.ask__change {
+  flex-basis: 100%;
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Lluvia de corazones y copos al decir que sí (decorativa; ver question.ts). */
+.ask__burst {
+  position: absolute;
+  left: var(--x);
+  top: 55%;
+  font-size: var(--s);
+  pointer-events: none;
+  animation: ask-burst 1.6s var(--ease-soft) forwards;
+}
+
+.ask__burst--heart {
+  color: var(--red);
+}
+
+.ask__burst--flake {
+  color: #9cc0da;
+}
+
+@keyframes ask-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -190px) rotate(var(--r)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask__burst {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------- enlace -- */

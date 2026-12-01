@@ -11,6 +11,14 @@ export interface RenderContext {
   resolveMedia: (src: string) => string;
   /** Abre el visor ampliado. Las imágenes ya deben traer `src` resuelto; `trigger` recibe el foco al cerrar. */
   openLightbox: (images: MediaImage[], index: number, trigger?: HTMLElement | null) => void;
+  /**
+   * Respuestas guardadas del día (ya acotadas a `day`) para los bloques `question`.
+   * Si falta (vista previa del editor), el bloque guarda su estado solo en memoria.
+   */
+  answers?: {
+    get(id: string): 'yes' | 'no' | null;
+    set(id: string, value: 'yes' | 'no' | null): void;
+  };
 }
 
 export type BlockRenderer<T extends Block = Block> = (block: T, ctx: RenderContext) => HTMLElement;

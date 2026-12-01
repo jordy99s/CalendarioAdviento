@@ -97,7 +97,13 @@ function runOpenDay(day: number, app: AppController, trigger: HTMLElement | null
     const view = renderSurprise(content, {
       config,
       isFinal,
-      ctx: { day, resolveMedia: resolveMediaUrl, openLightbox },
+      ctx: {
+        day,
+        resolveMedia: resolveMediaUrl,
+        openLightbox,
+        // La respuesta a una pregunta se guarda en el progreso de ella, por día.
+        answers: { get: (id) => store.answer(day, id), set: (id, value) => store.setAnswer(day, id, value) },
+      },
     });
     phase('reading');
     host.replaceChildren(view);

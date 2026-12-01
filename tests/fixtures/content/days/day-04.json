@@ -8,6 +8,13 @@
     {
       "type": "text",
       "content": "Contenido secreto del día cuatro."
+    },
+    {
+      "type": "question",
+      "eyebrow": "Una pregunta de prueba…",
+      "question": "¿Quieres pasar la Navidad conmigo?",
+      "yesReply": "Entonces es una cita de prueba.",
+      "noReply": "Está bien, de prueba."
     }
   ]
 }

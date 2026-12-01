@@ -30,9 +30,10 @@ const MINIMAL: Block[] = [
   { type: 'letter', content: 'Querida tú' },
   { type: 'quote', text: 'Contigo, siempre.' },
   { type: 'link', url: 'https://example.com', label: 'Mira esto' },
+  { type: 'question', question: '¿Me acompañas?' },
 ];
 
-describe('renderBlock: los 9 tipos', () => {
+describe('renderBlock: los 10 tipos', () => {
   for (const block of MINIMAL) {
     it(`${block.type} se renderiza sin lanzar y sin ser un error`, () => {
       const el = renderBlock(block, makeCtx());
