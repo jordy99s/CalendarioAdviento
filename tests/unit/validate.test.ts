@@ -118,11 +118,86 @@ describe('validateDay', () => {
   });
 });
 
+describe('bloque question', () => {
+  const day = (blocks: unknown[]) => validateDay({ ...example(), blocks });
+  it('acepta solo la pregunta y todos los campos opcionales', () => {
+    expect(day([{ type: 'question', question: '¿Quieres pasar la Navidad conmigo?' }]).ok).toBe(true);
+    expect(
+      day([
+        {
+          type: 'question', question: '¿Sí?', eyebrow: 'Una pregunta…', yesLabel: '¡Claro!', noLabel: 'Aún no',
+          yesReply: 'Qué bien', noReply: 'Está bien', id: 'navidad-2026',
+        },
+      ]).ok,
+    ).toBe(true);
+  });
+  it('exige la pregunta y que sea texto', () => {
+    expect(day([{ type: 'question' }]).errors.join('\n')).toContain('blocks[0].question');
+    expect(day([{ type: 'question', question: '   ' }]).ok).toBe(false);
+    expect(day([{ type: 'question', question: 3 }]).ok).toBe(false);
+  });
+  it('los campos opcionales deben ser texto', () => {
+    for (const key of ['eyebrow', 'yesLabel', 'noLabel', 'yesReply', 'noReply']) {
+      expect(day([{ type: 'question', question: '¿?', [key]: 5 }]).errors.join('\n')).toContain(`blocks[0].${key}`);
+    }
+  });
+  it('el id solo admite a-z, 0-9 y guion (1 a 40)', () => {
+    for (const bad of ['Hola', 'con espacio', 'ñu', '', 'a'.repeat(41), 'a_b', 7]) {
+      expect(day([{ type: 'question', question: '¿?', id: bad }]).errors.join('\n')).toContain('blocks[0].id');
+    }
+    expect(day([{ type: 'question', question: '¿?', id: 'a'.repeat(40) }]).ok).toBe(true);
+  });
+  it('se admite dentro de una carta, y el error lleva la ruta anidada', () => {
+    expect(day([{ type: 'letter', content: 'Hola', blocks: [{ type: 'question', question: '¿?' }] }]).ok).toBe(true);
+    const r = day([{ type: 'letter', content: 'Hola', blocks: [{ type: 'question' }] }]);
+    expect(r.errors.join('\n')).toContain('blocks[0].blocks[0].question');
+  });
+  it('dos preguntas con el mismo id efectivo en un día son un error (por defecto "pregunta")', () => {
+    const r = day([
+      { type: 'question', question: 'A' },
+      { type: 'text', content: 'x' },
+      { type: 'question', question: 'B', id: 'pregunta' },
+    ]);
+    expect(r.ok).toBe(false);
+    expect(r.errors.join('\n')).toContain('blocks[2]');
+    expect(r.errors.join('\n')).toContain('pregunta');
+  });
+  it('detecta el id repetido entre el nivel superior y una carta', () => {
+    const r = day([
+      { type: 'question', question: 'A', id: 'sii' },
+      { type: 'letter', content: 'x', blocks: [{ type: 'question', question: 'B', id: 'sii' }] },
+    ]);
+    expect(r.ok).toBe(false);
+    expect(r.errors.join('\n')).toContain('blocks[1].blocks[0]');
+  });
+  it('ids distintos conviven en el mismo día', () => {
+    expect(
+      day([
+        { type: 'question', question: 'A' },
+        { type: 'question', question: 'B', id: 'segunda' },
+        { type: 'letter', content: 'x', blocks: [{ type: 'question', question: 'C', id: 'tercera' }] },
+      ]).ok,
+    ).toBe(true);
+  });
+  it('un id inválido no provoca además un aviso de duplicado', () => {
+    const r = day([
+      { type: 'question', question: 'A', id: 'MAL' },
+      { type: 'question', question: 'B', id: 'MAL' },
+    ]);
+    expect(r.errors.every((e) => !e.includes('mismo id'))).toBe(true);
+  });
+  it('create() devuelve los valores por defecto del editor', () => {
+    expect(blockSchemas.question.create()).toEqual({
+      type: 'question', question: '', eyebrow: 'Una pregunta para ti…', yesLabel: '¡Sí!', noLabel: 'No', yesReply: '', noReply: '',
+    });
+  });
+});
+
 describe('blockSchemas', () => {
   it('has a schema per block type with Spanish labels', () => {
-    expect(Object.keys(blockSchemas).sort()).toEqual(['audio', 'gallery', 'image', 'letter', 'link', 'quote', 'text', 'video', 'youtube']);
+    expect(Object.keys(blockSchemas).sort()).toEqual(['audio', 'gallery', 'image', 'letter', 'link', 'question', 'quote', 'text', 'video', 'youtube']);
     const labels = Object.values(blockSchemas).map((s) => s.label);
-    expect(labels).toEqual(expect.arrayContaining(['Texto', 'Imagen', 'Galería', 'Video de YouTube', 'Video', 'Audio', 'Carta de amor', 'Cita', 'Enlace']));
+    expect(labels).toEqual(expect.arrayContaining(['Texto', 'Imagen', 'Galería', 'Video de YouTube', 'Video', 'Audio', 'Carta de amor', 'Cita', 'Enlace', 'Pregunta']));
   });
   it('create() yields a block of its own type', () => {
     for (const [type, schema] of Object.entries(blockSchemas)) {

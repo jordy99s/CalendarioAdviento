@@ -106,6 +106,18 @@ describe('handleSaveDay', () => {
     expect(fs.existsSync(p.draft)).toBe(true);
   });
 
+  test('borrador con dos preguntas del mismo id: se guarda con aviso; publicado, se rechaza', () => {
+    const root = mkTmp();
+    const blocks = [
+      { type: 'question', question: 'A' },
+      { type: 'question', question: 'B' },
+    ];
+    const draft = handleSaveDay(root, 3, { day: 3, published: false, title: 'x', blocks });
+    expect(draft.status).toBe(200);
+    expect((draft.body as { warnings: string[] }).warnings.join(' ')).toContain('mismo id');
+    expect(handleSaveDay(root, 3, { day: 3, published: true, title: 'x', blocks }).status).toBe(422);
+  });
+
   test('borrador: aun relajado exige día coincidente y blocks como lista', () => {
     const root = mkTmp();
     expect(handleSaveDay(root, 3, { day: 4, published: false, title: 'x', blocks: [] }).status).toBe(422);

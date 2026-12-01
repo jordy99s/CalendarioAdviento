@@ -48,6 +48,7 @@ describe('createProgressStore: defaults and persistence', () => {
       celebrated: false,
       prefs: { music: false, effects: true },
       visits: 0,
+      answers: {},
     });
     expect(store.openedDays().size).toBe(0);
     expect(store.openedAt(3)).toBeNull();
@@ -323,5 +324,139 @@ describe('createProgressStore: reset, subscribe and snapshots', () => {
     const before = store.get();
     store.markOpened(1, d1);
     expect(before.opened).toEqual({});
+  });
+});
+
+describe('createProgressStore: respuestas (bloque question)', () => {
+  it('guarda, lee y borra una respuesta; null la elimina', () => {
+    const store = createProgressStore(ID, new FakeStorage());
+    expect(store.answer(4, 'pregunta')).toBeNull();
+    store.setAnswer(4, 'pregunta', 'yes');
+    expect(store.answer(4, 'pregunta')).toBe('yes');
+    expect(store.get().answers['4:pregunta']).toBe('yes');
+    store.setAnswer(4, 'pregunta', 'no');
+    expect(store.answer(4, 'pregunta')).toBe('no');
+    store.setAnswer(4, 'pregunta', null);
+    expect(store.answer(4, 'pregunta')).toBeNull();
+    expect(store.get().answers).toEqual({});
+  });
+
+  it('distingue día e id', () => {
+    const store = createProgressStore(ID, new FakeStorage());
+    store.setAnswer(4, 'pregunta', 'yes');
+    store.setAnswer(5, 'pregunta', 'no');
+    store.setAnswer(4, 'otra', 'no');
+    expect(store.answer(4, 'pregunta')).toBe('yes');
+    expect(store.answer(5, 'pregunta')).toBe('no');
+    expect(store.answer(4, 'otra')).toBe('no');
+  });
+
+  it('persiste entre instancias', () => {
+    const storage = new FakeStorage();
+    createProgressStore(ID, storage).setAnswer(24, 'navidad', 'yes');
+    expect(createProgressStore(ID, storage).answer(24, 'navidad')).toBe('yes');
+  });
+
+  it('un cambio notifica; repetir el mismo valor o borrar lo inexistente no notifica ni escribe', () => {
+    const storage = new FakeStorage();
+    const store = createProgressStore(ID, storage);
+    const fn = vi.fn();
+    store.subscribe(fn);
+    store.setAnswer(2, 'pregunta', null);
+    expect(fn).not.toHaveBeenCalled();
+    store.setAnswer(2, 'pregunta', 'yes');
+    expect(fn).toHaveBeenCalledTimes(1);
+    const setItem = vi.spyOn(storage, 'setItem');
+    store.setAnswer(2, 'pregunta', 'yes');
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(setItem).not.toHaveBeenCalled();
+    store.setAnswer(2, 'pregunta', null);
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignora día o id inválidos, o un valor que no es yes/no', () => {
+    const store = createProgressStore(ID, new FakeStorage());
+    const fn = vi.fn();
+    store.subscribe(fn);
+    store.setAnswer(0, 'pregunta', 'yes');
+    store.setAnswer(26, 'pregunta', 'yes');
+    store.setAnswer(1.5, 'pregunta', 'yes');
+    store.setAnswer(3, 'Mal Id', 'yes');
+    store.setAnswer(3, '', 'yes');
+    store.setAnswer(3, 'a'.repeat(41), 'yes');
+    store.setAnswer(3, 'pregunta', 'maybe' as never);
+    expect(store.get().answers).toEqual({});
+    expect(fn).not.toHaveBeenCalled();
+    expect(store.answer(0, 'pregunta')).toBeNull();
+    expect(store.answer(3, 'Mal Id')).toBeNull();
+  });
+
+  it('datos antiguos sin "answers" cargan bien', () => {
+    const storage = new FakeStorage();
+    storage.setItem(
+      storageKey(ID),
+      JSON.stringify({ version: 1, opened: { '2': d1.toISOString() }, introSeen: true, celebrated: false, prefs: { music: true, effects: true }, visits: 3 }),
+    );
+    const store = createProgressStore(ID, storage);
+    expect(store.get().answers).toEqual({});
+    expect(store.openedDays().has(2)).toBe(true);
+    expect(storage.getItem(storageKey(ID) + ':corrupt')).toBeNull();
+  });
+
+  it('sanitize descarta claves y valores inválidos y conserva los buenos', () => {
+    const storage = new FakeStorage();
+    storage.setItem(
+      storageKey(ID),
+      JSON.stringify({
+        version: 1,
+        answers: {
+          '3:pregunta': 'yes',
+          '25:navidad-2': 'no',
+          '0:pregunta': 'yes',
+          '26:pregunta': 'yes',
+          '3:Mayus': 'yes',
+          '3:': 'yes',
+          '3': 'yes',
+          'x:pregunta': 'yes',
+          '4:pregunta': 'maybe',
+          '5:pregunta': true,
+          '6:pregunta': null,
+          [`7:${'a'.repeat(41)}`]: 'yes',
+        },
+      }),
+    );
+    expect(createProgressStore(ID, storage).get().answers).toEqual({ '3:pregunta': 'yes', '25:navidad-2': 'no' });
+  });
+
+  it('un "answers" que no es objeto se ignora', () => {
+    for (const bad of [[], 'yes', 7, null]) {
+      const storage = new FakeStorage();
+      storage.setItem(storageKey(ID), JSON.stringify({ version: 1, answers: bad }));
+      expect(createProgressStore(ID, storage).get().answers).toEqual({});
+    }
+  });
+
+  it('el snapshot de answers está congelado y no cambia con mutaciones posteriores', () => {
+    const store = createProgressStore(ID, new FakeStorage());
+    store.setAnswer(1, 'pregunta', 'yes');
+    const before = store.get();
+    expect(Object.isFrozen(before.answers)).toBe(true);
+    store.setAnswer(1, 'pregunta', 'no');
+    expect(before.answers['1:pregunta']).toBe('yes');
+  });
+
+  it('reset() borra también las respuestas', () => {
+    const storage = new FakeStorage();
+    const store = createProgressStore(ID, storage);
+    store.setAnswer(1, 'pregunta', 'yes');
+    store.reset();
+    expect(store.answer(1, 'pregunta')).toBeNull();
+    expect(createProgressStore(ID, storage).get().answers).toEqual({});
+  });
+
+  it('sin almacenamiento disponible la respuesta vive en memoria', () => {
+    const store = createProgressStore(ID, null);
+    store.setAnswer(1, 'pregunta', 'yes');
+    expect(store.answer(1, 'pregunta')).toBe('yes');
   });
 });

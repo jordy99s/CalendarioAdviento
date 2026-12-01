@@ -25,7 +25,11 @@ export type Block =
   | { type: 'audio'; src: string; title?: string; caption?: string }
   | { type: 'letter'; greeting?: string; content: string; signature?: string; blocks?: Block[] }
   | { type: 'quote'; text: string; author?: string }
-  | { type: 'link'; url: string; label: string; description?: string };
+  | { type: 'link'; url: string; label: string; description?: string }
+  | {
+      type: 'question'; question: string; eyebrow?: string; yesLabel?: string; noLabel?: string;
+      yesReply?: string; noReply?: string; id?: string;
+    };
 export type BlockType = Block['type'];
 export interface DayContent {
   day: number; published: boolean; title: string; subtitle?: string;

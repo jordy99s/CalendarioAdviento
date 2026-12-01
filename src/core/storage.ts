@@ -2,6 +2,9 @@
  * Progress persistence over LocalStorage. Pure TS (no DOM types needed beyond `Storage`).
  * Never throws: when storage is blocked or full, progress lives in memory (`persistent === false`).
  */
+import { isAnswerId } from '../content/answer-id';
+
+export type Answer = 'yes' | 'no';
 
 export interface ProgressData {
   version: 1;
@@ -11,6 +14,8 @@ export interface ProgressData {
   celebrated: boolean;
   prefs: { music: boolean; effects: boolean };
   visits: number;
+  /** "<día>:<id>" -> respuesta a un bloque `question` (p. ej. "4:pregunta") */
+  answers: Record<string, Answer>;
 }
 
 export interface ProgressStore {
@@ -24,6 +29,10 @@ export interface ProgressStore {
   setIntroSeen(v: boolean): void;
   setCelebrated(v: boolean): void;
   setPref(key: 'music' | 'effects', v: boolean): void;
+  /** Respuesta guardada a la pregunta `id` del día `day` (null si aún no respondió). */
+  answer(day: number, id: string): Answer | null;
+  /** `null` borra la respuesta. No hace nada (ni notifica) si no cambia o si el día o el id no son válidos. */
+  setAnswer(day: number, id: string, value: Answer | null): void;
   /** Increments and returns `visits`. */
   registerVisit(): number;
   reset(): void;
@@ -32,6 +41,7 @@ export interface ProgressStore {
 
 const MAX_DAY = 25;
 const DAY_KEY = /^(?:[1-9]|1\d|2[0-5])$/;
+const ANSWER_KEY = /^((?:[1-9]|1\d|2[0-5])):(.+)$/;
 
 export function storageKey(calendarId: string): string {
   return `nuestro-diciembre:${calendarId}:v1`;
@@ -45,6 +55,7 @@ function defaults(): ProgressData {
     celebrated: false,
     prefs: { music: false, effects: true },
     visits: 0,
+    answers: {},
   };
 }
 
@@ -54,6 +65,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 function isValidDay(day: number): boolean {
   return Number.isInteger(day) && day >= 1 && day <= MAX_DAY;
+}
+
+function isAnswer(v: unknown): v is Answer {
+  return v === 'yes' || v === 'no';
+}
+
+function answerKey(day: number, id: string): string | null {
+  return isValidDay(day) && isAnswerId(id) ? `${day}:${id}` : null;
 }
 
 function isIsoDate(v: unknown): v is string {
@@ -75,6 +94,12 @@ function sanitize(raw: Record<string, unknown>): ProgressData {
     if (typeof raw.prefs.effects === 'boolean') out.prefs.effects = raw.prefs.effects;
   }
   if (typeof raw.visits === 'number' && Number.isInteger(raw.visits) && raw.visits >= 0) out.visits = raw.visits;
+  if (isRecord(raw.answers)) {
+    for (const [key, value] of Object.entries(raw.answers)) {
+      const m = ANSWER_KEY.exec(key);
+      if (m && isAnswerId(m[2]) && isAnswer(value)) out.answers[key] = value;
+    }
+  }
   return out;
 }
 
@@ -95,6 +120,7 @@ function snapshotOf(data: ProgressData): Readonly<ProgressData> {
     celebrated: data.celebrated,
     prefs: Object.freeze({ ...data.prefs }),
     visits: data.visits,
+    answers: Object.freeze({ ...data.answers }),
   });
 }
 
@@ -198,6 +224,18 @@ export function createProgressStore(calendarId: string, storage?: Storage | null
     setPref(prefKey, v) {
       if (data.prefs[prefKey] === v) return;
       data.prefs[prefKey] = v;
+      commit();
+    },
+    answer(day, id) {
+      const k = answerKey(day, id);
+      return k === null ? null : (data.answers[k] ?? null);
+    },
+    setAnswer(day, id, value) {
+      const k = answerKey(day, id);
+      if (k === null || (value !== null && !isAnswer(value))) return;
+      if ((data.answers[k] ?? null) === value) return;
+      if (value === null) delete data.answers[k];
+      else data.answers[k] = value;
       commit();
     },
     registerVisit() {

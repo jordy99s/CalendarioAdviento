@@ -1,4 +1,5 @@
 /** Validation of content/calendar.json and day files. Pure: no DOM, no Node APIs. */
+import { DEFAULT_ANSWER_ID, isAnswerId } from './answer-id';
 import { isRecord, validateBlock } from './block-schema';
 import type { CalendarConfig, DayContent, ValidationResult } from './types';
 import { isSafeMediaPath } from './url';
@@ -17,6 +18,32 @@ function isInt(v: unknown): v is number {
 }
 
 /* ----------------------------- Day content ----------------------------- */
+
+/**
+ * Dos preguntas del mismo día con el mismo id efectivo compartirían la respuesta guardada.
+ * Recorre el nivel superior y las cartas; los ids con formato inválido ya los señala el esquema.
+ */
+function duplicateQuestionIds(blocks: unknown[]): string[] {
+  const seen = new Map<string, string>();
+  const errors: string[] = [];
+  const visit = (list: unknown[], base: string): void => {
+    list.forEach((b, i) => {
+      if (!isRecord(b)) return;
+      const path = `${base}[${i}]`;
+      if (b.type === 'question') {
+        const id = b.id === undefined || b.id === null ? DEFAULT_ANSWER_ID : b.id;
+        if (!isAnswerId(id)) return;
+        const prev = seen.get(id);
+        if (prev === undefined) seen.set(id, path);
+        else errors.push(`${path}.id: dos preguntas del mismo día usan el mismo id "${id}" (también ${prev}); dale a cada una un id distinto`);
+      } else if (b.type === 'letter' && Array.isArray(b.blocks)) {
+        visit(b.blocks, `${path}.blocks`);
+      }
+    });
+  };
+  visit(blocks, 'blocks');
+  return errors;
+}
 
 export function validateDay(raw: unknown, opts: { expectedDay?: number; maxDay?: number } = {}): ValidationResult<DayContent> {
   if (!isRecord(raw)) return result(undefined as never, ['el contenido del día debe ser un objeto']);
@@ -52,6 +79,7 @@ export function validateDay(raw: unknown, opts: { expectedDay?: number; maxDay?:
       errors.push('blocks: un día publicado necesita al menos un bloque');
     }
     blocks.forEach((b, i) => errors.push(...validateBlock(b, `blocks[${i}]`)));
+    errors.push(...duplicateQuestionIds(blocks));
   }
 
   return result(raw as unknown as DayContent, errors);

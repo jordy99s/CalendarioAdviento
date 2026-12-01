@@ -2,6 +2,7 @@
  * Declarative description of every block type: editor fields, defaults and validation.
  * Adding a new block type = one entry in `blockSchemas` here + one renderer in `src/blocks/`.
  */
+import { ANSWER_ID, DEFAULT_ANSWER_ID } from './answer-id';
 import type { Block, BlockType } from './types';
 import { isSafeMediaPath, safeExternalUrl } from './url';
 import { parseYouTubeId } from './youtube';
@@ -178,6 +179,41 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       if (inner !== undefined && inner !== null) {
         if (!Array.isArray(inner)) errors.push(`${path}.blocks: debe ser una lista`);
         else inner.forEach((b, i) => errors.push(...validateBlock(b, `${path}.blocks[${i}]`, { allowLetter: false })));
+      }
+      return errors;
+    },
+  },
+  question: {
+    type: 'question',
+    label: 'Pregunta',
+    icon: 'question',
+    fields: [
+      { key: 'question', label: 'La pregunta', kind: 'textarea', required: true, help: 'Ella responde con dos botones, Sí o No, y su respuesta queda guardada en su teléfono.' },
+      { key: 'eyebrow', label: 'Texto pequeño de arriba', kind: 'text', help: 'Por ejemplo: "Una pregunta para ti…". Si lo dejas vacío no se muestra.' },
+      { key: 'yesLabel', label: 'Texto del botón Sí', kind: 'text', help: 'Si lo dejas vacío se usa "¡Sí!".' },
+      { key: 'noLabel', label: 'Texto del botón No', kind: 'text', help: 'Si lo dejas vacío se usa "No".' },
+      { key: 'yesReply', label: 'Mensaje si responde Sí', kind: 'textarea', help: 'Texto plano. Si lo dejas vacío solo aparece el aviso de que quedó guardada.' },
+      { key: 'noReply', label: 'Mensaje si responde No', kind: 'textarea', help: 'Texto plano. Si lo dejas vacío solo aparece el aviso de que quedó guardada.' },
+      {
+        key: 'id',
+        label: 'Identificador de la respuesta (avanzado)',
+        kind: 'text',
+        help: `Solo importa si este día tiene más de una pregunta: cada una necesita el suyo (letras minúsculas sin acentos, números y guiones; por defecto "${DEFAULT_ANSWER_ID}"). Si lo cambias después de publicar, su respuesta ya guardada se olvida.`,
+      },
+    ],
+    create: () => ({ type: 'question', question: '', eyebrow: 'Una pregunta para ti…', yesLabel: '¡Sí!', noLabel: 'No', yesReply: '', noReply: '' }),
+    validate(raw, path) {
+      const errors = [
+        ...text(raw, 'question', path, true),
+        ...text(raw, 'eyebrow', path, false),
+        ...text(raw, 'yesLabel', path, false),
+        ...text(raw, 'noLabel', path, false),
+        ...text(raw, 'yesReply', path, false),
+        ...text(raw, 'noReply', path, false),
+      ];
+      const id = raw.id;
+      if (id !== undefined && id !== null && (typeof id !== 'string' || !ANSWER_ID.test(id))) {
+        errors.push(`${path}.id: debe tener de 1 a 40 caracteres: letras minúsculas sin acentos (a-z), números y guiones`);
       }
       return errors;
     },
