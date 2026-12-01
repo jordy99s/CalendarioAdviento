@@ -1,0 +1,20 @@
+{
+  "day": 1,
+  "published": true,
+  "title": "Una pregunta importante",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Antes de empezar..."
+    },
+    {
+      "type": "question",
+      "eyebrow": "Una pregunta para usted…",
+      "question": "¿Le gustaría pasar esta Navidad conmigo?",
+      "yesLabel": "¡Sí!",
+      "noLabel": "No",
+      "yesReply": "¡Entonces es una cita! Ya estoy contando los días para el 24.",
+      "noReply": "Está bien, mi amor. Igual te voy a querer muchísimo esta Navidad."
+    }
+  ]
+}
