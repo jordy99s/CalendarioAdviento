@@ -21,7 +21,7 @@ export const ui = {
   loadError: 'No pude cargar esta sorpresa.',
   emptyAlbum: 'Aquí aparecerán los recuerdos que vayas descubriendo.',
   navLabel: 'Principal',
-  forYou: (name: string): string => `Para ti, ${name}`,
+  forYou: (name: string): string => `Para usted, ${name}`,
   progress: (n: number, total: number): string => `Has descubierto ${n} de nuestras ${total} sorpresas`,
   countBeforePre: 'Faltan ',
   countBeforePost: ' para que comience nuestro diciembre',
