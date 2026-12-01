@@ -99,6 +99,7 @@ Bloques dinámicos y reutilizables; una sorpresa puede contener uno o varios blo
 - **Carta de amor:** diseño de papel; tipografía diferenciada; saludo y firma opcionales; puede incorporar fotos y otros bloques.
 - **Cita:** frase destacada, autor opcional.
 - **Enlace:** botón personalizado.
+- **Pregunta:** pregunta navideña con dos botones, Sí y No; mensaje opcional para cada respuesta; la respuesta se guarda en el progreso de ella (LocalStorage), se restaura al reabrir y puede cambiarla.
 
 Preparado para agregar fácilmente nuevos tipos de bloques.
 

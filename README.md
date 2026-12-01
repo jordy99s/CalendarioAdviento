@@ -172,7 +172,7 @@ Reglas:
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
 - Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
-### Los 9 tipos de bloque
+### Los 10 tipos de bloque
 
 | `type` | Para qué sirve | Campos (obligatorios en negrita) | Ejemplo mínimo |
 |---|---|---|---|
@@ -185,8 +185,11 @@ Reglas:
 | `letter` | Carta con diseño de papel; puede incluir otros bloques (menos otra carta) | **`content`**, `greeting`, `signature`, `blocks` | `{ "type": "letter", "content": "Querida…" }` |
 | `quote` | Frase destacada | **`text`**, `author` | `{ "type": "quote", "text": "Una frase." }` |
 | `link` | Botón con enlace externo `http(s)` | **`url`**, **`label`**, `description` | `{ "type": "link", "url": "https://ejemplo.com", "label": "Ver" }` |
+| `question` | Pregunta navideña con dos botones, Sí y No; su respuesta queda guardada en su dispositivo y puede cambiarla | **`question`**, `eyebrow` (texto pequeño de arriba), `yesLabel` (por defecto `¡Sí!`), `noLabel` (por defecto `No`), `yesReply` y `noReply` (mensaje en texto plano según lo que responda), `id` (por defecto `pregunta`) | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
 
 La guía rápida repite esta tabla con ejemplos más completos.
+
+Sobre `question`: el `id` solo importa si un mismo día lleva **más de una** pregunta; cada una necesita el suyo (minúsculas sin acentos, números y guiones, hasta 40 caracteres) y `validate:content` falla si dos se repiten. Cambiar el `id` de una pregunta ya publicada hace que se olvide la respuesta que ella ya había dado. Puede ir también dentro de una `letter`. Si no escribes `yesReply` o `noReply`, esa respuesta solo muestra el aviso de que quedó guardada.
 
 ## Editar una sorpresa
 
@@ -360,6 +363,7 @@ Lee esto una vez con calma; es lo que conviene saber antes de poner fotos reales
 - El progreso (días abiertos, fecha en que los descubrió, introducción vista, preferencias de música y efectos) se guarda en LocalStorage: es **por navegador y por dispositivo**. Si abre el sitio en el teléfono y luego en la computadora, empezará de cero en el segundo.
 - **Se pierde** si borra los datos del sitio o del navegador, si usa una ventana privada o si el navegador limpia el almacenamiento. Nada se envía a ningún servidor.
 - Los **navegadores internos de redes sociales** (WhatsApp, Instagram, Facebook…) y algunos modos privados de Safari pueden bloquear el almacenamiento. La app sigue funcionando, guarda el progreso solo en memoria y muestra un aviso discreto, pero se perderá al cerrar. Por eso conviene decirle que abra el enlace en **Safari o Chrome** (o "Abrir en el navegador" desde el menú del enlace).
+- La respuesta a un bloque `question` (Sí o No) vive **solo en el dispositivo y navegador de ella**, junto con el resto del progreso: si borra los datos del sitio o abre el calendario en otro teléfono, pierde su respuesta y volverá a ver la pregunta sin responder. **Tú no la recibes**: no hay servidor que la envíe, así que la única forma de saber lo que contestó es preguntárselo.
 - Publicar o cambiar contenido no reinicia el progreso. Cambiar el `id` del calendario, sí.
 
 ## Solución de problemas
