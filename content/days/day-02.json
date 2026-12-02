@@ -1,0 +1,13 @@
+{
+  "day": 2,
+  "published": true,
+  "title": "Un recuerdo especial",
+  "cover": "media/day-02/whatsapp-image-2026-12-01-at-10-55-13-pm.jpeg",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "media/day-02/whatsapp-image-2026-12-01-at-10-55-57-pm-2.jpeg",
+      "caption": "Un pequeño recuerdo de nuestra primera (de infinitas) navidades juntos mi princesa hermosa. La amo muchote."
+    }
+  ]
+}
