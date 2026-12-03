@@ -1,0 +1,21 @@
+{
+  "day": 3,
+  "published": true,
+  "title": "Mi niña linda",
+  "cover": "media/day-03/images.jpg",
+  "blocks": [
+    {
+      "type": "letter",
+      "content": "Mi querida princesa,\n\nLa extraño en cada momento que no estoy con usted, la extraño cuando estoy comiendo algo rico y no la tengo a mi lado para darle a probar, la extraño cuando voy a dormir y no siento su calidez. La extraño cuando la veo en videollamada, porque ya quisiera estar enrollado en sus brazos y acostado en su pecho.\n\nLa amo con cada átomo que me compone mi princesa bella, eso significa que mis átomos aman a sus átomos mi amor. La amo demasiado mi princesa bella, usted es mi vida, mis ojos, mi felicidad, mi adoración, mi todo.\n\nNo sé si soy un gran hombre, pero de lo que no tengo ninguna duda es que tengo a mi lado a la mujer más espectacular y asombrosa del mundo.",
+      "blocks": [
+        {
+          "type": "link",
+          "url": "https://open.spotify.com/intl-es/track/2D7kCHD2VfqnO8yHuMdE26?si=38aa2d7d43284c80",
+          "label": "Ojitos Lindos"
+        }
+      ],
+      "greeting": "Mi papita hermosa",
+      "signature": "La amo con mi alma, Jordy V."
+    }
+  ]
+}
