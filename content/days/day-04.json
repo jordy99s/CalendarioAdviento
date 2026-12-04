@@ -1,0 +1,17 @@
+{
+  "day": 4,
+  "published": true,
+  "title": "Primera cita",
+  "blocks": [
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "Aquel 5 de abril del 2025, le mencioné que esa canción \"feels like im falling in love\" me iba resonando en la cabeza todo el tiempo después de nuestra primera cita. Personalmente siento que es una canción muy especial porque trata principalmente sobre cómo me estaba sintiendo y un pequeño presagio sobre lo que iba a suceder después. Tal como dice una de las estrofas \"you're throwing me a lifeline\" realmente simboliza lo que usted hizo por mí, a como le he comentado en reiteradas ocasiones, que usted me sacó del pozo en el que estaba metido y me devolvió la vida. Gracias por todo lo lindo que hace usted mi amor, la amo demasiado."
+    },
+    {
+      "type": "youtube",
+      "url": "https://youtu.be/DylyIX9gCtA",
+      "title": "Feels Like I'm Falling in Love"
+    }
+  ]
+}
