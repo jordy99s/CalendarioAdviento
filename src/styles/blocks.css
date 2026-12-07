@@ -941,6 +941,53 @@
   }
 }
 
+/* -------------------------------------------------------------- cupón -- */
+
+/* Vale de papel con borde troquelado. */
+.coupon {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--gold-dark);
+  border-radius: var(--radius-m);
+  background: #fff;
+  box-shadow: var(--shadow-paper);
+  text-align: center;
+}
+
+.coupon > * {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.coupon__title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  color: var(--wine);
+  text-wrap: balance;
+}
+
+.coupon__description {
+  color: var(--ink);
+  white-space: pre-line;
+}
+
+.coupon__redeem {
+  min-width: 12rem;
+}
+
+.coupon__status {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.coupon__status:empty {
+  display: none;
+}
+
 /* ------------------------------------------------------------- enlace -- */
 
 .block--link {

@@ -29,6 +29,10 @@ export type Block =
   | {
       type: 'question'; question: string; eyebrow?: string; yesLabel?: string; noLabel?: string;
       yesReply?: string; noReply?: string; id?: string;
+    }
+  | {
+      type: 'coupon'; title: string; eyebrow?: string; description?: string; buttonLabel?: string;
+      redeemedReply?: string; id?: string;
     };
 export type BlockType = Block['type'];
 export interface DayContent {

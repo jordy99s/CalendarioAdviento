@@ -46,7 +46,7 @@ Si prefieres escribir el JSON a mano:
 4. Revisa con `npm run validate:content` y mira el resultado con `npm run dev` (en el panel **🛠 Sim** pon la fecha de ese día para poder abrirlo).
 5. Sigue desde el paso 4: `git add content`, `git commit`, `git push`.
 
-## Referencia rápida: los 10 bloques
+## Referencia rápida: los 11 bloques
 
 Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan con `media/`.
 
@@ -62,6 +62,7 @@ Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan co
 | `quote` — frase destacada | **`text`**, `author` | `{ "type": "quote", "text": "Una frase.", "author": "Alguien" }` |
 | `link` — botón a una página | **`url`**, **`label`**, `description` | `{ "type": "link", "url": "https://ejemplo.com", "label": "Míralo aquí" }` |
 | `question` — pregunta con botones Sí / No (la respuesta queda guardada solo en el teléfono de ella; tú no la recibes) | **`question`**, `eyebrow`, `yesLabel`, `noLabel`, `yesReply`, `noReply`, `id` | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
+| `coupon` — vale con botón Canjear, que se inhabilita al usarlo (queda guardado solo en el teléfono de ella; tú no recibes aviso) | **`title`**, `eyebrow`, `description`, `buttonLabel`, `redeemedReply`, `id` | `{ "type": "coupon", "title": "Vale por una cita" }` |
 
 Un día completo con dos bloques:
 

@@ -1,0 +1,19 @@
+{
+  "day": 8,
+  "published": true,
+  "title": "Vale por una cita",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Mi princesa bella, hoy su sorpresa no se queda en la pantalla: es para que la vivamos juntos."
+    },
+    {
+      "type": "coupon",
+      "eyebrow": "Un cupón solo para usted…",
+      "title": "Vale por una cita conmigo",
+      "description": "Incluye su comida favorita, una película que usted elija y abrazos y besitos sin límite.",
+      "buttonLabel": "Canjear",
+      "redeemedReply": "¡Canjeado! Mándeme una captura para ir preparando nuestra cita."
+    }
+  ]
+}

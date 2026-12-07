@@ -27,6 +27,7 @@ const GLYPHS: Record<string, string> = {
   letter: '✉',
   quote: '❝',
   question: '❓',
+  coupon: '🎟️',
   link: '🔗',
 };
 const SELECT_LABELS: Record<string, string> = { normal: 'Normal', dedication: 'Dedicatoria' };

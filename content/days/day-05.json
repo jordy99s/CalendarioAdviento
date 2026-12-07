@@ -1,0 +1,18 @@
+{
+  "day": 5,
+  "published": true,
+  "title": "Para cuando me extrañe",
+  "blocks": [
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "Mi papita hermosa, quise que hoy tuviera mi voz cerquita. Cuando usted sienta que me extrañe, póngase sus audífonos como a veces hace, cierre esos ojitos bellos que usted tiene y haga de cuenta que estoy a su lado."
+    },
+    {
+      "type": "audio",
+      "src": "media/day-05/recording-4.m4a",
+      "title": "Un mensajito para usted",
+      "caption": "Escúchelo cada vez que me extrañe."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  * Declarative description of every block type: editor fields, defaults and validation.
  * Adding a new block type = one entry in `blockSchemas` here + one renderer in `src/blocks/`.
  */
-import { ANSWER_ID, DEFAULT_ANSWER_ID } from './answer-id';
+import { ANSWER_ID, DEFAULT_ANSWER_ID, DEFAULT_COUPON_ID } from './answer-id';
 import type { Block, BlockType } from './types';
 import { isSafeMediaPath, safeExternalUrl } from './url';
 import { parseYouTubeId } from './youtube';
@@ -50,6 +50,12 @@ function media(raw: Record<string, unknown>, key: string, path: string, required
 function imageEntry(raw: unknown, path: string): string[] {
   if (!isRecord(raw)) return [`${path}: debe ser un objeto`];
   return [...media(raw, 'src', path, true), ...text(raw, 'alt', path, false), ...text(raw, 'caption', path, false)];
+}
+
+function answerId(raw: Record<string, unknown>, path: string): string[] {
+  const id = raw.id;
+  if (id === undefined || id === null || (typeof id === 'string' && ANSWER_ID.test(id))) return [];
+  return [`${path}.id: debe tener de 1 a 40 caracteres: letras minúsculas sin acentos (a-z), números y guiones`];
 }
 
 /** Validates a single block. Nested letters are rejected unless `allowLetter` is true. */
@@ -203,20 +209,43 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
     ],
     create: () => ({ type: 'question', question: '', eyebrow: 'Una pregunta para ti…', yesLabel: '¡Sí!', noLabel: 'No', yesReply: '', noReply: '' }),
     validate(raw, path) {
-      const errors = [
+      return [
         ...text(raw, 'question', path, true),
         ...text(raw, 'eyebrow', path, false),
         ...text(raw, 'yesLabel', path, false),
         ...text(raw, 'noLabel', path, false),
         ...text(raw, 'yesReply', path, false),
         ...text(raw, 'noReply', path, false),
+        ...answerId(raw, path),
       ];
-      const id = raw.id;
-      if (id !== undefined && id !== null && (typeof id !== 'string' || !ANSWER_ID.test(id))) {
-        errors.push(`${path}.id: debe tener de 1 a 40 caracteres: letras minúsculas sin acentos (a-z), números y guiones`);
-      }
-      return errors;
     },
+  },
+  coupon: {
+    type: 'coupon',
+    label: 'Cupón',
+    icon: 'coupon',
+    fields: [
+      { key: 'title', label: 'Título del cupón', kind: 'text', required: true, help: 'Por ejemplo: "Vale por una cita". Ella lo canjea con un botón que luego queda inhabilitado.' },
+      { key: 'eyebrow', label: 'Texto pequeño de arriba', kind: 'text' },
+      { key: 'description', label: 'Qué incluye', kind: 'textarea' },
+      { key: 'buttonLabel', label: 'Texto del botón', kind: 'text', help: 'Si lo dejas vacío se usa "Canjear".' },
+      { key: 'redeemedReply', label: 'Mensaje al canjearlo', kind: 'textarea', help: 'El canje queda solo en su teléfono: aquí puedes pedirle que te mande una captura.' },
+      {
+        key: 'id',
+        label: 'Identificador del cupón (avanzado)',
+        kind: 'text',
+        help: `Solo importa si este día tiene más de un cupón (por defecto "${DEFAULT_COUPON_ID}"). Si lo cambias después de publicar, el cupón vuelve a estar sin canjear.`,
+      },
+    ],
+    create: () => ({ type: 'coupon', title: '' }),
+    validate: (raw, path) => [
+      ...text(raw, 'title', path, true),
+      ...text(raw, 'eyebrow', path, false),
+      ...text(raw, 'description', path, false),
+      ...text(raw, 'buttonLabel', path, false),
+      ...text(raw, 'redeemedReply', path, false),
+      ...answerId(raw, path),
+    ],
   },
   quote: {
     type: 'quote',

@@ -1,0 +1,16 @@
+{
+  "day": 7,
+  "published": true,
+  "title": "¿Quién causa tanta alegría?",
+  "blocks": [
+    {
+      "type": "quote",
+      "text": "¿Quién causa tanta alegría en mi vida? ¡Mi princesa hermosa!"
+    },
+    {
+      "type": "text",
+      "content": "Hoy es noche de Gritería, mi amor, y mi grito es por usted. Gracias por llenar mis días de alegría.\n\nMi deseo es que vivamos juntos toda la vida; que ya tengamos nuestro hogar para empezar a vivir el resto de nuestras vidas, que nunca nos falte el amor y que siempre le demos la mejor cara a todo.\n\nLa amo con todo mi amor, mi princesita hermosa.",
+      "style": "normal"
+    }
+  ]
+}

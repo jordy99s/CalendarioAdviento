@@ -1,4 +1,4 @@
-/** Punto de entrada de los bloques: importa los 10 renderers (se registran al importarse). */
+/** Punto de entrada de los bloques: importa los 11 renderers (se registran al importarse). */
 export { registerBlock, renderBlock, renderBlocks } from './core';
 export type { BlockRenderer, RenderContext } from './core';
 
@@ -12,3 +12,4 @@ import './letter';
 import './quote';
 import './link';
 import './question';
+import './coupon';

@@ -172,7 +172,7 @@ Reglas:
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
 - Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
-### Los 10 tipos de bloque
+### Los 11 tipos de bloque
 
 | `type` | Para qué sirve | Campos (obligatorios en negrita) | Ejemplo mínimo |
 |---|---|---|---|
@@ -186,6 +186,7 @@ Reglas:
 | `quote` | Frase destacada | **`text`**, `author` | `{ "type": "quote", "text": "Una frase." }` |
 | `link` | Botón con enlace externo `http(s)` | **`url`**, **`label`**, `description` | `{ "type": "link", "url": "https://ejemplo.com", "label": "Ver" }` |
 | `question` | Pregunta navideña con dos botones, Sí y No; su respuesta queda guardada en su dispositivo y puede cambiarla | **`question`**, `eyebrow` (texto pequeño de arriba), `yesLabel` (por defecto `¡Sí!`), `noLabel` (por defecto `No`), `yesReply` y `noReply` (mensaje en texto plano según lo que responda), `id` (por defecto `pregunta`) | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
+| `coupon` | Vale con un botón **Canjear** que queda inhabilitado al usarlo; el canje se guarda en su dispositivo | **`title`**, `eyebrow`, `description`, `buttonLabel` (por defecto `Canjear`), `redeemedReply` (mensaje al canjearlo), `id` (por defecto `cupon`) | `{ "type": "coupon", "title": "Vale por una cita" }` |
 
 La guía rápida repite esta tabla con ejemplos más completos.
 
@@ -364,6 +365,7 @@ Lee esto una vez con calma; es lo que conviene saber antes de poner fotos reales
 - **Se pierde** si borra los datos del sitio o del navegador, si usa una ventana privada o si el navegador limpia el almacenamiento. Nada se envía a ningún servidor.
 - Los **navegadores internos de redes sociales** (WhatsApp, Instagram, Facebook…) y algunos modos privados de Safari pueden bloquear el almacenamiento. La app sigue funcionando, guarda el progreso solo en memoria y muestra un aviso discreto, pero se perderá al cerrar. Por eso conviene decirle que abra el enlace en **Safari o Chrome** (o "Abrir en el navegador" desde el menú del enlace).
 - La respuesta a un bloque `question` (Sí o No) vive **solo en el dispositivo y navegador de ella**, junto con el resto del progreso: si borra los datos del sitio o abre el calendario en otro teléfono, pierde su respuesta y volverá a ver la pregunta sin responder. **Tú no la recibes**: no hay servidor que la envíe, así que la única forma de saber lo que contestó es preguntárselo.
+- El canje de un bloque `coupon` se guarda igual: **tú no recibes aviso**, y si ella borra los datos del sitio o cambia de teléfono el cupón vuelve a aparecer sin canjear.
 - Publicar o cambiar contenido no reinicia el progreso. Cambiar el `id` del calendario, sí.
 
 ## Solución de problemas

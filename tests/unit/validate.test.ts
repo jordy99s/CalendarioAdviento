@@ -195,7 +195,7 @@ describe('bloque question', () => {
 
 describe('blockSchemas', () => {
   it('has a schema per block type with Spanish labels', () => {
-    expect(Object.keys(blockSchemas).sort()).toEqual(['audio', 'gallery', 'image', 'letter', 'link', 'question', 'quote', 'text', 'video', 'youtube']);
+    expect(Object.keys(blockSchemas).sort()).toEqual(['audio', 'coupon', 'gallery', 'image', 'letter', 'link', 'question', 'quote', 'text', 'video', 'youtube']);
     const labels = Object.values(blockSchemas).map((s) => s.label);
     expect(labels).toEqual(expect.arrayContaining(['Texto', 'Imagen', 'Galería', 'Video de YouTube', 'Video', 'Audio', 'Carta de amor', 'Cita', 'Enlace', 'Pregunta']));
   });

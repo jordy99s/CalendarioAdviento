@@ -1,0 +1,38 @@
+{
+  "day": 6,
+  "published": true,
+  "title": "Cositas que amo de usted",
+  "cover": "media/day-06/whatsapp-image-2026-12-07-at-10-54-49-am.jpeg",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Podría escribirle una lista infinita, mi amor, pero hoy le dejo cuatro cositas que me tienen completamente enamorado y a su merced."
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-51-02-am.jpeg",
+          "caption": "Su sonrisa, porque me arregla cualquier día."
+        },
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-49-30-am.jpeg",
+          "caption": "Sus ojitos, y la forma en que me mira."
+        },
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-47-30-am.jpeg",
+          "caption": "Lo cariñosa que es conmigo."
+        },
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-48-30-am.jpeg",
+          "caption": "Lo elegante y bella que es siempre"
+        },
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-54-26-am.jpeg",
+          "caption": "Sobre todo, lo feliz que soy con usted."
+        }
+      ],
+      "caption": "Y todavía me faltan muchísimas más."
+    }
+  ]
+}
