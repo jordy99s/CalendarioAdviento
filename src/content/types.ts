@@ -14,6 +14,8 @@ export interface CalendarConfig {
   music: { src: string | null; title: string };
   effects: { snow: boolean; lights: boolean; particles: boolean };
   theme: { colors: ThemeColors };
+  /** Día del cumpleaños de ella: su casilla tiene un diseño y una apertura propios. */
+  birthdayDay?: number;
 }
 export interface MediaImage { src: string; alt?: string; caption?: string }
 export type Block =
@@ -33,6 +35,16 @@ export type Block =
   | {
       type: 'coupon'; title: string; eyebrow?: string; description?: string; buttonLabel?: string;
       redeemedReply?: string; id?: string;
+    }
+  | {
+      type: 'cake'; eyebrow?: string; title?: string; doneTitle?: string; wish?: string;
+      /** Número de velitas, de "1" a "9" (texto: el editor lo elige en una lista). */
+      candles?: string;
+      /** Si se escribe la edad, van velas con forma de número en lugar de velitas. */
+      age?: string;
+      /** Lo que aparece cuando apaga todas las velitas. */
+      blocks?: Block[];
+      id?: string;
     };
 export type BlockType = Block['type'];
 export interface DayContent {

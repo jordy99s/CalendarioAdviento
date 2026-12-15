@@ -2,7 +2,7 @@
  * Formularios generados desde `blockSchemas[type].fields`: un tipo de bloque nuevo aparece en el editor
  * sin tocar este archivo (solo hace falta una entrada en el esquema y un renderer).
  */
-import { blockSchemas, type FieldSpec } from '../content/block-schema';
+import { blockSchemas, CAKE_CANDLES, type FieldSpec } from '../content/block-schema';
 import type { Block, BlockType, DayContent, MediaImage } from '../content/types';
 import { h } from '../ui/dom';
 import {
@@ -28,9 +28,14 @@ const GLYPHS: Record<string, string> = {
   quote: '❝',
   question: '❓',
   coupon: '🎟️',
+  cake: '🎂',
   link: '🔗',
 };
-const SELECT_LABELS: Record<string, string> = { normal: 'Normal', dedication: 'Dedicatoria' };
+const SELECT_LABELS: Record<string, string> = {
+  normal: 'Normal',
+  dedication: 'Dedicatoria',
+  ...Object.fromEntries(CAKE_CANDLES.map((n) => [n, n === '1' ? '1 velita' : `${n} velitas`])),
+};
 
 type Rec = Record<string, unknown>;
 
@@ -176,7 +181,8 @@ function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTML
         { class: 'ed-field ed-field--group ed-field--nested', role: 'group', 'aria-labelledby': id },
         h('span', { class: 'ed-field__label', id }, spec.label),
         spec.help ? h('p', { class: 'ed-field__help' }, spec.help) : null,
-        blocksEditor(env, block[spec.key] as Block[], fieldPath, { allowLetter: false }),
+        // Dentro de una carta no va otra carta ni un pastel; lo que revela un pastel sí puede ser una carta.
+        blocksEditor(env, block[spec.key] as Block[], fieldPath, { exclude: block.type === 'cake' ? ['cake'] : ['letter', 'cake'] }),
         env.errors.slot(fieldPath),
       );
     }
@@ -187,7 +193,7 @@ function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTML
 
 /* ------------------------------------------------------------ lista de bloques -- */
 
-export function blocksEditor(env: FormEnv, blocks: Block[], path: string, opts: { allowLetter: boolean }): HTMLElement {
+export function blocksEditor(env: FormEnv, blocks: Block[], path: string, opts: { exclude: readonly BlockType[] }): HTMLElement {
   const list = h('div', { class: 'ed-items ed-items--blocks' });
 
   function render(focus?: { index: number; act: string }): void {
@@ -233,7 +239,7 @@ export function blocksEditor(env: FormEnv, blocks: Block[], path: string, opts: 
     if (focus && blocks.length > 0) refocus(list, focus.index, focus.act);
   }
 
-  const types = (Object.keys(blockSchemas) as BlockType[]).filter((t) => opts.allowLetter || t !== 'letter');
+  const types = (Object.keys(blockSchemas) as BlockType[]).filter((t) => !opts.exclude.includes(t));
   const menu = h('details', { class: 'ed-add' }, h('summary', { class: 'ed-btn ed-btn--primary' }, '＋ Agregar bloque'));
   const options = h(
     'div',
@@ -306,6 +312,6 @@ export function buildDayForm(env: FormEnv, day: DayContent, signaturePlaceholder
     textField(env, { label: 'Firma', path: 'signature', value: day.signature ?? '', onInput: optional('signature'), placeholder: signaturePlaceholder, help: 'Si la dejas vacía se usa la firma general del calendario.' }),
     h('h2', { class: 'ed-section' }, 'Bloques'),
     env.errors.slot('blocks'),
-    blocksEditor(env, day.blocks, 'blocks', { allowLetter: true }),
+    blocksEditor(env, day.blocks, 'blocks', { exclude: [] }),
   );
 }

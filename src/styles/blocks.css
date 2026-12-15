@@ -988,6 +988,320 @@
   display: none;
 }
 
+/* ------------------------------------------------------------- pastel -- */
+
+/* Tarjeta de papel con filete dorado, como la pregunta; dentro, el pastel y sus velitas-botón. */
+.cake {
+  position: relative;
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  text-align: center;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(248 225 231 / 0.85), transparent 70%),
+    var(--paper);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-lift);
+}
+
+.cake::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(212 175 119 / 0.65);
+  border-radius: calc(var(--radius-l) - 5px);
+  pointer-events: none;
+}
+
+.cake__eyebrow {
+  margin: 0 0 var(--space-1);
+  font-size: 1.7rem;
+}
+
+.cake__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  line-height: 1.1;
+  color: var(--ink);
+  text-wrap: balance;
+  outline: none;
+}
+
+.cake__title.foil-text {
+  font-size: clamp(2rem, 8.5vw, 2.7rem);
+}
+
+.cake__art {
+  position: relative;
+  width: min(100%, 320px);
+  margin: var(--space-7) auto 0;
+  aspect-ratio: 300 / 230;
+}
+
+.cake__art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Cada velita es un botón: área táctil grande aunque la vela sea fina. */
+.candle {
+  position: absolute;
+  bottom: var(--y);
+  left: var(--x);
+  width: 44px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: -50% 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.candle:disabled {
+  cursor: default;
+}
+
+.candle:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
+
+.candle > span {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+}
+
+.candle__stick {
+  bottom: 0;
+  width: 11px;
+  height: 46px;
+  translate: -50% 0;
+  border-radius: 3px 3px 1px 1px;
+  background: repeating-linear-gradient(-35deg, #fff8ee 0 5px, var(--red) 5px 9px);
+  box-shadow: inset -2px 0 0 rgb(0 0 0 / 0.08);
+}
+
+.candle__wick {
+  bottom: 46px;
+  width: 2px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 1px;
+  background: #3b2a22;
+}
+
+.candle__flame {
+  bottom: 51px;
+  width: 15px;
+  height: 26px;
+  margin-left: -7.5px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 78%, #fff 0 18%, #ffe48a 32%, #ffa53b 62%, rgb(255 120 40 / 0) 74%);
+  box-shadow: 0 0 18px 7px rgb(255 190 80 / 0.55);
+  transform-origin: 50% 100%;
+  animation: candle-flicker 0.8s ease-in-out infinite alternate;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.candle:nth-child(2n) .candle__flame {
+  animation-delay: -0.35s;
+}
+
+@keyframes candle-flicker {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  35% {
+    transform: scale(0.94, 1.06) skewX(-3deg);
+  }
+  70% {
+    transform: scale(1.04, 0.95) skewX(2.5deg);
+  }
+  100% {
+    transform: scale(0.97, 1.04) skewX(-1deg);
+  }
+}
+
+.candle__smoke {
+  bottom: 56px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: rgb(160 150 150 / 0.55);
+  filter: blur(3px);
+  opacity: 0;
+}
+
+.candle.is-out .candle__flame {
+  opacity: 0;
+  transform: scale(0.2, 0.4);
+  animation: none;
+}
+
+.candle.is-out .candle__smoke {
+  animation: candle-smoke 1.6s ease-out forwards;
+}
+
+/* Al reabrir ya apagado no hay humo: solo cuando se apaga ahora. */
+.cake[data-done] .candle.is-out .candle__smoke {
+  animation: none;
+}
+
+@keyframes candle-smoke {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -60px) scale(3);
+  }
+}
+
+/* Velas con forma de número (edad) */
+.candle--num {
+  width: 60px;
+  height: 118px;
+}
+
+.candle--num .candle__stick {
+  width: auto;
+  height: auto;
+  background: var(--foil-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  box-shadow: none;
+  color: transparent;
+  font: 700 84px/0.74 var(--font-display);
+  filter: drop-shadow(0 2px 0 rgb(120 45 69 / 0.35));
+}
+
+.candle--num .candle__wick {
+  bottom: 47px;
+}
+
+.candle--num .candle__flame {
+  bottom: 52px;
+}
+
+.candle--num .candle__smoke {
+  bottom: 57px;
+}
+
+.cake__hint {
+  margin: var(--space-3) 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.cake__blow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 999px;
+  font: 700 1rem var(--font-body);
+  color: var(--wine);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(212 175 119 / 0.8),
+    var(--shadow-paper);
+  cursor: pointer;
+}
+
+.cake__blow[hidden] {
+  display: none;
+}
+
+.cake__blow[aria-pressed='true'] {
+  color: #fff;
+  background: var(--wine);
+}
+
+.cake__meter {
+  display: inline-block;
+  width: 46px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(120 45 69 / 0.15);
+}
+
+.cake__meter i {
+  display: block;
+  width: calc(var(--lvl, 0) * 100%);
+  height: 100%;
+  background: var(--gold);
+  transition: width 80ms linear;
+}
+
+.cake[data-done] .cake__hint,
+.cake[data-done] .cake__blow {
+  display: none;
+}
+
+/* Lo de dentro se despliega al apagar la última velita. */
+.cake__after {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-3) var(--ease-soft),
+    opacity var(--dur-3) var(--ease-soft);
+}
+
+.cake__after > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cake[data-done] .cake__after {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.cake__wish {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.cake__again {
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  font: 700 0.9rem var(--font-body);
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cake__reveal {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  text-align: left;
+}
+
+.cake__reveal:empty {
+  display: none;
+}
+
 /* ------------------------------------------------------------- enlace -- */
 
 .block--link {

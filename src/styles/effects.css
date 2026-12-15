@@ -178,6 +178,34 @@
   pointer-events: none;
 }
 
+/* Confeti de cumpleaños: papelitos que caen de arriba a abajo (confettiRain). */
+.cake-confetti {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: confetti-fall var(--t) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 105vh) rotate(var(--r));
+  }
+}
+
 .particles__item {
   position: absolute;
   top: 0;

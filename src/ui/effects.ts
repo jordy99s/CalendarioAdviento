@@ -176,3 +176,46 @@ export async function burstParticles(
     layer.remove();
   }
 }
+
+/* ---------------------------------------------------------------- confeti -- */
+
+const CONFETTI_COLORS = ['#C7435D', '#D4AF77', '#782D45', '#F8E1E7', '#E8B4B8', '#F3DDB0'];
+/** La caída más larga dura 3,8 s + 0,6 s de retraso. */
+const CONFETTI_CLEANUP_MS = 4800;
+
+/**
+ * Lluvia de papelitos de colores sobre toda la pantalla (cumpleaños). Va en una capa `popover`
+ * para verse incluso sobre el modal. Con los efectos apagados o menos movimiento no crea nada.
+ * Devuelve la función que la retira antes de tiempo.
+ */
+export function confettiRain(count = 90): () => void {
+  if (document.documentElement.dataset.effects === 'off' || prefersReducedMotion()) return () => {};
+  const layer = decorative(document.createElement('div'), 'particles particles--confetti');
+  layer.setAttribute('popover', 'manual');
+  const n = clamp(Math.round(count), 1, 140);
+  for (let i = 0; i < n; i++) {
+    const piece = decorative(document.createElement('span'), 'cake-confetti');
+    piece.style.cssText = [
+      `--x:${rand(0, 100).toFixed(1)}vw`,
+      `--w:${rand(6, 12).toFixed(1)}px`,
+      `--h:${rand(9, 18).toFixed(1)}px`,
+      `--c:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}`,
+      `--t:${rand(2.2, 3.8).toFixed(2)}s`,
+      `--d:${rand(0, 0.6).toFixed(2)}s`,
+      `--dx:${rand(-80, 80).toFixed(0)}px`,
+      `--r:${rand(-450, 450).toFixed(0)}deg`,
+    ].join(';');
+    layer.append(piece);
+  }
+  document.body.append(layer);
+  try {
+    (layer as HTMLElement & { showPopover?: () => void }).showPopover?.();
+  } catch {
+    /* sin Popover API: basta con el z-index */
+  }
+  const timer = setTimeout(() => layer.remove(), CONFETTI_CLEANUP_MS);
+  return () => {
+    clearTimeout(timer);
+    layer.remove();
+  };
+}

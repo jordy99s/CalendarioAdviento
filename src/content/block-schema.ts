@@ -2,7 +2,7 @@
  * Declarative description of every block type: editor fields, defaults and validation.
  * Adding a new block type = one entry in `blockSchemas` here + one renderer in `src/blocks/`.
  */
-import { ANSWER_ID, DEFAULT_ANSWER_ID, DEFAULT_COUPON_ID } from './answer-id';
+import { ANSWER_ID, DEFAULT_ANSWER_ID, DEFAULT_CAKE_ID, DEFAULT_COUPON_ID } from './answer-id';
 import type { Block, BlockType } from './types';
 import { isSafeMediaPath, safeExternalUrl } from './url';
 import { parseYouTubeId } from './youtube';
@@ -58,9 +58,16 @@ function answerId(raw: Record<string, unknown>, path: string): string[] {
   return [`${path}.id: debe tener de 1 a 40 caracteres: letras minúsculas sin acentos (a-z), números y guiones`];
 }
 
-/** Validates a single block. Nested letters are rejected unless `allowLetter` is true. */
-export function validateBlock(raw: unknown, path: string, opts: { allowLetter?: boolean } = {}): string[] {
+/** Velitas del pastel: "1" … "9" (el editor las elige en una lista). */
+export const CAKE_CANDLES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+/**
+ * Validates a single block. Nested letters are rejected unless `allowLetter` is true, and nested
+ * cakes unless `allowCake` is true (a cake only goes at the top level of a day).
+ */
+export function validateBlock(raw: unknown, path: string, opts: { allowLetter?: boolean; allowCake?: boolean } = {}): string[] {
   const allowLetter = opts.allowLetter ?? true;
+  const allowCake = opts.allowCake ?? true;
   if (!isRecord(raw)) return [`${path}: debe ser un objeto`];
   const type = raw.type;
   if (typeof type !== 'string') return [`${path}.type: es obligatorio`];
@@ -68,6 +75,7 @@ export function validateBlock(raw: unknown, path: string, opts: { allowLetter?: 
     return [`${path}.type: tipo de bloque desconocido "${type}"`];
   }
   if (type === 'letter' && !allowLetter) return [`${path}.type: una carta no puede contener otra carta`];
+  if (type === 'cake' && !allowCake) return [`${path}.type: el pastel solo puede ir suelto en el día, no dentro de otro bloque`];
   return blockSchemas[type as BlockType].validate(raw, path);
 }
 
@@ -184,7 +192,7 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       const inner = raw.blocks;
       if (inner !== undefined && inner !== null) {
         if (!Array.isArray(inner)) errors.push(`${path}.blocks: debe ser una lista`);
-        else inner.forEach((b, i) => errors.push(...validateBlock(b, `${path}.blocks[${i}]`, { allowLetter: false })));
+        else inner.forEach((b, i) => errors.push(...validateBlock(b, `${path}.blocks[${i}]`, { allowLetter: false, allowCake: false })));
       }
       return errors;
     },
@@ -246,6 +254,61 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       ...text(raw, 'redeemedReply', path, false),
       ...answerId(raw, path),
     ],
+  },
+  cake: {
+    type: 'cake',
+    label: 'Pastel de cumpleaños',
+    icon: 'cake',
+    fields: [
+      { key: 'eyebrow', label: 'Texto pequeño de arriba', kind: 'text', help: 'Por ejemplo: "Hoy es su día, mi amor…". Si lo dejas vacío no se muestra.' },
+      { key: 'title', label: 'Título antes de soplar', kind: 'text', help: 'Si lo dejas vacío se usa "Cierre los ojitos, pida un deseo y apague sus velitas".' },
+      { key: 'candles', label: 'Velitas', kind: 'select', options: CAKE_CANDLES },
+      { key: 'age', label: 'Edad (velas de número, opcional)', kind: 'text', help: 'Si escribes su edad (por ejemplo 25), en lugar de velitas van velas con forma de número.' },
+      { key: 'doneTitle', label: 'Título al apagar las velitas', kind: 'text', help: 'Si lo dejas vacío se usa "¡Feliz cumpleaños, mi amor!".' },
+      { key: 'wish', label: 'Mensaje al apagarlas', kind: 'textarea', help: 'Texto plano, debajo del título.' },
+      {
+        key: 'blocks',
+        label: 'Lo que aparece al apagar las velitas',
+        kind: 'blocks',
+        help: 'Por ejemplo, su carta de cumpleaños o una foto. Queda escondido hasta que ella apaga todas las velitas.',
+      },
+      {
+        key: 'id',
+        label: 'Identificador del pastel (avanzado)',
+        kind: 'text',
+        help: `Solo importa si el día tiene más de un pastel (por defecto "${DEFAULT_CAKE_ID}"). Si lo cambias después de publicar, las velitas vuelven a estar encendidas.`,
+      },
+    ],
+    create: () => ({
+      type: 'cake',
+      eyebrow: 'Hoy es su día, mi amor…',
+      candles: '5',
+      wish: 'Que se le cumpla todo lo que pidió.',
+      blocks: [],
+    }),
+    validate(raw, path) {
+      const errors = [
+        ...text(raw, 'eyebrow', path, false),
+        ...text(raw, 'title', path, false),
+        ...text(raw, 'doneTitle', path, false),
+        ...text(raw, 'wish', path, false),
+        ...answerId(raw, path),
+      ];
+      const candles = raw.candles;
+      if (candles !== undefined && candles !== null && !(typeof candles === 'string' && CAKE_CANDLES.includes(candles))) {
+        errors.push(`${path}.candles: debe ser un número de velitas del "1" al "9"`);
+      }
+      const age = raw.age;
+      if (age !== undefined && age !== null && !(typeof age === 'string' && /^(\d{1,3})?$/.test(age.trim()))) {
+        errors.push(`${path}.age: escribe solo la edad en números, por ejemplo 25`);
+      }
+      const inner = raw.blocks;
+      if (inner !== undefined && inner !== null) {
+        if (!Array.isArray(inner)) errors.push(`${path}.blocks: debe ser una lista`);
+        else inner.forEach((b, i) => errors.push(...validateBlock(b, `${path}.blocks[${i}]`, { allowLetter: true, allowCake: false })));
+      }
+      return errors;
+    },
   },
   quote: {
     type: 'quote',

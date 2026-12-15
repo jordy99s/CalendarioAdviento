@@ -1,5 +1,5 @@
 /** Validation of content/calendar.json and day files. Pure: no DOM, no Node APIs. */
-import { DEFAULT_ANSWER_ID, DEFAULT_COUPON_ID, isAnswerId } from './answer-id';
+import { DEFAULT_ANSWER_ID, DEFAULT_CAKE_ID, DEFAULT_COUPON_ID, isAnswerId } from './answer-id';
 import { isRecord, validateBlock } from './block-schema';
 import type { CalendarConfig, DayContent, ValidationResult } from './types';
 import { isSafeMediaPath } from './url';
@@ -20,8 +20,9 @@ function isInt(v: unknown): v is number {
 /* ----------------------------- Day content ----------------------------- */
 
 /**
- * Dos preguntas o cupones del mismo día con el mismo id efectivo compartirían lo guardado.
- * Recorre el nivel superior y las cartas; los ids con formato inválido ya los señala el esquema.
+ * Dos preguntas, cupones o pasteles del mismo día con el mismo id efectivo compartirían lo guardado.
+ * Recorre el nivel superior, las cartas y lo que revela un pastel; los ids con formato inválido ya
+ * los señala el esquema. Cada tipo tiene su id por defecto, así que una pregunta y un pastel no chocan.
  */
 function duplicateAnswerIds(blocks: unknown[]): string[] {
   const seen = new Map<string, string>();
@@ -30,14 +31,15 @@ function duplicateAnswerIds(blocks: unknown[]): string[] {
     list.forEach((b, i) => {
       if (!isRecord(b)) return;
       const path = `${base}[${i}]`;
-      if (b.type === 'question' || b.type === 'coupon') {
-        const fallback = b.type === 'coupon' ? DEFAULT_COUPON_ID : DEFAULT_ANSWER_ID;
+      if (b.type === 'question' || b.type === 'coupon' || b.type === 'cake') {
+        const fallback = b.type === 'coupon' ? DEFAULT_COUPON_ID : b.type === 'cake' ? DEFAULT_CAKE_ID : DEFAULT_ANSWER_ID;
         const id = b.id === undefined || b.id === null ? fallback : b.id;
         if (!isAnswerId(id)) return;
         const prev = seen.get(id);
         if (prev === undefined) seen.set(id, path);
-        else errors.push(`${path}.id: dos preguntas o cupones del mismo día usan el mismo id "${id}" (también ${prev}); dale a cada una un id distinto`);
-      } else if (b.type === 'letter' && Array.isArray(b.blocks)) {
+        else errors.push(`${path}.id: dos preguntas, cupones o pasteles del mismo día usan el mismo id "${id}" (también ${prev}); dale a cada uno un id distinto`);
+      }
+      if ((b.type === 'letter' || b.type === 'cake') && Array.isArray(b.blocks)) {
         visit(b.blocks, `${path}.blocks`);
       }
     });
