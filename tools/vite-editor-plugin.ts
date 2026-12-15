@@ -1,10 +1,14 @@
 /**
  * API de archivos del editor local (`npm run editor`). Solo existe en el servidor de desarrollo
- * (`apply: 'serve'`): nunca entra en el build. Sin tokens ni contraseñas; la protección es
- * que solo atiende peticiones de localhost (Host y Origin), que PUT/POST exigen un
- * Content-Type que obliga a un "preflight" CORS y que toda ruta se resuelve dentro de la raíz.
+ * (`apply: 'serve'`): nunca entra en el build. La protección es que solo atiende peticiones de
+ * localhost (Host y Origin), que PUT/POST exigen un Content-Type que obliga a un "preflight" CORS
+ * y que toda ruta se resuelve dentro de la raíz.
+ * Excepción opcional, el modo celular (`npm run editor:celular`, `--mode celular`): acepta además una IP
+ * privada de la red local si la petición trae la clave (ver `LAN_KEY_FILE`).
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import type { Plugin } from 'vite';
@@ -298,6 +302,27 @@ function isLocalHostname(hostname: string): boolean {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
 }
 
+/**
+ * IPv4 literal de una red privada (10/8, 172.16/12, 192.168/16). Solo IPs literales: un nombre de dominio
+ * nunca pasa, así que un ataque de DNS rebinding sigue sin poder hablar con la API.
+ */
+function isPrivateIPv4(hostname: string): boolean {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
+  if (!m) return false;
+  const [a, b, c, d] = m.slice(1).map(Number) as [number, number, number, number];
+  if ([a, b, c, d].some((n) => n > 255)) return false;
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
+export const LAN_KEY_HEADER = 'x-editor-clave';
+
+function sameKey(given: string | string[] | undefined, expected: string): boolean {
+  if (typeof given !== 'string' || given === '') return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /** Host sin puerto (admite `[::1]:5173`). */
 function hostnameOf(hostHeader: string): string {
   if (hostHeader.startsWith('[')) return hostHeader.slice(0, hostHeader.indexOf(']') + 1);
@@ -336,6 +361,11 @@ export interface EditorMiddlewareOptions {
   root: string;
   /** Se llama tras cada escritura en disco (el plugin lo usa para no recargar la página del editor). */
   onWrite?: () => void;
+  /**
+   * Modo celular (`npm run editor:celular`): además de localhost, acepta peticiones dirigidas a una IP
+   * privada de la red local, siempre que traigan esta clave en la cabecera `X-Editor-Clave`.
+   */
+  lanKey?: string;
 }
 
 /** Middleware estilo connect. Exportado para probarlo sin levantar Vite. */
@@ -347,8 +377,11 @@ export function createEditorMiddleware(opts: EditorMiddlewareOptions) {
     if (url.pathname !== API_PREFIX && !url.pathname.startsWith(API_PREFIX + '/')) return next();
 
     // Guardas: solo localhost (anti DNS-rebinding) y solo desde esta misma página (anti CSRF).
+    // En modo celular también una IP privada de la red local, con la clave.
     const host = req.headers.host ?? '';
-    if (!isLocalHostname(hostnameOf(host))) return sendJson(res, 403, { error: 'Solo localhost' });
+    const hostname = hostnameOf(host);
+    const fromLan = opts.lanKey !== undefined && isPrivateIPv4(hostname) && sameKey(req.headers[LAN_KEY_HEADER], opts.lanKey);
+    if (!isLocalHostname(hostname) && !fromLan) return sendJson(res, 403, { error: 'Solo localhost' });
     const origin = req.headers.origin;
     if (origin !== undefined) {
       let originHost = '';
@@ -417,6 +450,30 @@ export function createEditorMiddleware(opts: EditorMiddlewareOptions) {
   };
 }
 
+export const LAN_MODE = 'celular';
+const LAN_KEY_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // sin 0/o, 1/l/i: se teclea en el celular
+
+/**
+ * Archivo de la clave del modo celular. Vive FUERA del proyecto a propósito: Vite sirve los archivos de la
+ * carpeta del proyecto a quien abra el servidor, así que una clave guardada ahí se podría descargar desde la red.
+ */
+export const LAN_KEY_FILE = path.join(os.homedir(), '.nuestro-diciembre', 'clave-celular');
+
+/** Lee la clave guardada en `file` o crea una nueva, para que el enlace del celular siga valiendo entre arranques. */
+export function loadOrCreateLanKey(file: string = LAN_KEY_FILE): string {
+  try {
+    const saved = fs.readFileSync(file, 'utf8').trim();
+    if (/^[a-z0-9]{8,64}$/.test(saved)) return saved;
+  } catch {
+    /* no existe todavía */
+  }
+  let key = '';
+  for (let i = 0; i < 10; i++) key += LAN_KEY_ALPHABET[crypto.randomInt(LAN_KEY_ALPHABET.length)];
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, key + '\n', 'utf8');
+  return key;
+}
+
 export function editorPlugin(opts: { root?: string } = {}): Plugin {
   return {
     name: 'nd-editor',
@@ -442,8 +499,25 @@ export function editorPlugin(opts: { root?: string } = {}): Plugin {
         send(...args);
       };
 
+      const lanKey = server.config.mode === LAN_MODE ? loadOrCreateLanKey() : undefined;
+      if (lanKey !== undefined) {
+        const printUrls = server.printUrls.bind(server);
+        server.printUrls = (): void => {
+          printUrls();
+          const network = server.resolvedUrls?.network ?? [];
+          const log = server.config.logger;
+          if (network.length === 0) {
+            log.warn('  Modo celular: no hay dirección de red. ¿Arrancaste con --host?');
+            return;
+          }
+          log.info('\n  Editor en el celular (misma red Wi-Fi):');
+          for (const base of network) log.info(`  ➜  ${base}editor.html?clave=${lanKey}`);
+        };
+      }
+
       const middleware = createEditorMiddleware({
         root,
+        lanKey,
         onWrite: () => {
           quietUntil = Date.now() + 1500;
         },

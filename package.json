@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "editor": "vite --open /editor.html",
+    "editor:celular": "vite --host --mode celular --open /editor.html",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

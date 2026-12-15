@@ -12,8 +12,11 @@ import {
   handleListMedia,
   handleSaveDay,
   handleUploadMedia,
+  LAN_KEY_FILE,
+  loadOrCreateLanKey,
   sanitizeFileName,
 } from '../../tools/vite-editor-plugin';
+import { lanKey } from '../../src/editor/api';
 import { cleanDay, emptyDay, groupErrors } from '../../src/editor/content';
 import { applyMarkdownAction } from '../../src/editor/markdown-tools';
 import type { DayContent } from '../../src/content/types';
@@ -381,6 +384,108 @@ describe('middleware HTTP', () => {
 
   test('lo que no es de la API pasa al siguiente middleware', async () => {
     expect((await call('GET', '/otra-cosa')).status).toBe(418);
+  });
+
+  test('sin modo celular, una IP de la red local se rechaza aunque traiga clave', async () => {
+    const r = await call('GET', '/__editor/api/days', { headers: { Host: `192.168.0.29:${port}`, 'X-Editor-Clave': 'lo-que-sea' } });
+    expect(r.status).toBe(403);
+  });
+});
+
+describe('middleware HTTP en modo celular', () => {
+  const root = mkTmp();
+  const KEY = 'clave-de-prueba';
+  let server: http.Server;
+  let port = 0;
+
+  beforeAll(async () => {
+    const mw = createEditorMiddleware({ root, lanKey: KEY });
+    server = http.createServer((req, res) => mw(req, res, () => { res.statusCode = 418; res.end('next'); }));
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    port = (server.address() as AddressInfo).port;
+  });
+  afterAll(async () => {
+    await new Promise<void>((r) => server.close(() => r()));
+  });
+
+  const call = (method: string, url: string, headers: Record<string, string>, body?: string) =>
+    new Promise<number>((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, method, path: url, headers }, (res) => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode ?? 0));
+      });
+      req.on('error', reject);
+      req.end(body);
+    });
+  const lan = (extra: Record<string, string> = {}) => ({ Host: `192.168.0.29:${port}`, ...extra });
+
+  test('IP privada con la clave correcta: lee y guarda', async () => {
+    expect(await call('GET', '/__editor/api/days', lan({ 'X-Editor-Clave': KEY }))).toBe(200);
+    const put = await call(
+      'PUT',
+      '/__editor/api/day/3',
+      lan({ 'X-Editor-Clave': KEY, 'Content-Type': 'application/json', Origin: `http://192.168.0.29:${port}` }),
+      JSON.stringify(day(3)),
+    );
+    expect(put).toBe(200);
+    expect(fs.existsSync(dayFilePaths(root, 3).draft)).toBe(true);
+  });
+
+  test('IP privada sin clave o con clave incorrecta → 403', async () => {
+    expect(await call('GET', '/__editor/api/days', lan())).toBe(403);
+    expect(await call('GET', '/__editor/api/days', lan({ 'X-Editor-Clave': 'otra' }))).toBe(403);
+    expect(await call('GET', '/__editor/api/days', lan({ 'X-Editor-Clave': '' }))).toBe(403);
+  });
+
+  test('otras redes privadas también valen (10.x y 172.16–31.x)', async () => {
+    expect(await call('GET', '/__editor/api/days', { Host: `10.0.0.5:${port}`, 'X-Editor-Clave': KEY })).toBe(200);
+    expect(await call('GET', '/__editor/api/days', { Host: `172.20.1.2:${port}`, 'X-Editor-Clave': KEY })).toBe(200);
+  });
+
+  test('IP pública o nombre de dominio → 403 aunque traiga la clave', async () => {
+    expect(await call('GET', '/__editor/api/days', { Host: `8.8.8.8:${port}`, 'X-Editor-Clave': KEY })).toBe(403);
+    expect(await call('GET', '/__editor/api/days', { Host: `172.32.0.1:${port}`, 'X-Editor-Clave': KEY })).toBe(403);
+    expect(await call('GET', '/__editor/api/days', { Host: 'evil.example.com', 'X-Editor-Clave': KEY })).toBe(403);
+    expect(await call('GET', '/__editor/api/days', { Host: `192.168.0.29.evil.example.com:${port}`, 'X-Editor-Clave': KEY })).toBe(403);
+  });
+
+  test('Origin de otro sitio → 403 aunque traiga la clave', async () => {
+    const r = await call('GET', '/__editor/api/days', lan({ 'X-Editor-Clave': KEY, Origin: 'http://evil.example.com' }));
+    expect(r).toBe(403);
+  });
+
+  test('desde el propio PC (localhost) sigue funcionando sin clave', async () => {
+    expect(await call('GET', '/__editor/api/days', { Host: `localhost:${port}` })).toBe(200);
+  });
+});
+
+describe('clave del modo celular', () => {
+  test('se crea una vez en el archivo indicado y se reutiliza', () => {
+    const file = path.join(mkTmp(), 'sub', 'clave-celular');
+    const first = loadOrCreateLanKey(file);
+    expect(first).toMatch(/^[a-z2-9]{10}$/);
+    expect(fs.readFileSync(file, 'utf8').trim()).toBe(first);
+    expect(loadOrCreateLanKey(file)).toBe(first);
+  });
+
+  test('una clave guardada inválida se reemplaza', () => {
+    const file = path.join(mkTmp(), 'clave-celular');
+    writeFile(file, 'x');
+    expect(loadOrCreateLanKey(file)).toMatch(/^[a-z2-9]{10}$/);
+  });
+
+  test('la clave real vive fuera de la carpeta del proyecto (Vite sirve lo que hay dentro)', () => {
+    const rel = path.relative(path.resolve('.'), LAN_KEY_FILE);
+    expect(rel.startsWith('..') || path.isAbsolute(rel)).toBe(true);
+  });
+
+  test('el cliente toma la clave de ?clave= y la recuerda en la pestaña', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    expect(lanKey({ search: '' }, store)).toBeNull();
+    expect(lanKey({ search: '?clave=abc234defg' }, store)).toBe('abc234defg');
+    expect(lanKey({ search: '' }, store)).toBe('abc234defg');
+    expect(lanKey({ search: '' }, null)).toBeNull();
   });
 });
 

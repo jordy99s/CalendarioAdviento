@@ -30,6 +30,36 @@ export interface EditorApi {
 }
 
 const BASE = '/__editor/api';
+const KEY_STORAGE = 'nd-editor-clave';
+
+/**
+ * Clave del modo celular (`npm run editor:celular`): llega una vez en `?clave=…` y se recuerda en la pestaña.
+ * En el PC (localhost) no hace falta y no se envía nada.
+ */
+export function lanKey(loc: Pick<Location, 'search'> = location, store: Pick<Storage, 'getItem' | 'setItem'> | null = safeSession()): string | null {
+  const fromUrl = new URLSearchParams(loc.search).get('clave');
+  if (fromUrl) {
+    try {
+      store?.setItem(KEY_STORAGE, fromUrl);
+    } catch {
+      /* almacenamiento bloqueado: basta con la URL */
+    }
+    return fromUrl;
+  }
+  try {
+    return store?.getItem(KEY_STORAGE) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSession(): Storage | null {
+  try {
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 async function parse(res: Response): Promise<unknown> {
   try {
@@ -47,12 +77,11 @@ function messageOf(body: unknown, fallback: string): string {
 }
 
 async function request(method: string, url: string, init: { body?: BodyInit; type?: string } = {}): Promise<{ status: number; body: unknown }> {
-  const res = await fetch(BASE + url, {
-    method,
-    body: init.body,
-    headers: init.type ? { 'Content-Type': init.type } : undefined,
-    cache: 'no-store',
-  });
+  const headers: Record<string, string> = {};
+  if (init.type) headers['Content-Type'] = init.type;
+  const key = lanKey();
+  if (key) headers['X-Editor-Clave'] = key;
+  const res = await fetch(BASE + url, { method, body: init.body, headers, cache: 'no-store' });
   return { status: res.status, body: await parse(res) };
 }
 

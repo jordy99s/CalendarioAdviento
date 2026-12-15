@@ -140,6 +140,20 @@ Los **borradores se guardan aunque estén incompletos** (los problemas salen com
 
 Al guardar como **Publicada**, el editor mueve el JSON a `content/days/`, borra el borrador y mueve a `content/media/day-XX/` toda la media que el día usa y que estaba en `drafts/media/day-XX/`. Al volver a guardar como borrador, el JSON vuelve a `drafts/`. Si abres el editor fuera de `npm run editor` (modo sin conexión), **Guardar, Eliminar y Subir** se desactivan y solo quedan Importar y Exportar.
 
+### Editor desde el celular
+
+```bash
+npm run editor:celular
+```
+
+Igual que `npm run editor`, pero el servidor también escucha en tu red local. En la terminal aparece, debajo de las direcciones de Vite, un enlace como `http://192.168.0.29:5173/editor.html?clave=…`. Ábrelo en el celular **conectado al mismo Wi-Fi** que la computadora: puedes escribir y subir fotos o audios directo desde el teléfono. Los archivos se guardan en la computadora, como siempre; el `git push` se sigue haciendo desde ahí.
+
+- La **clave** impide que otro aparato de la red modifique tus archivos. Se guarda fuera del proyecto, en `.nuestro-diciembre/clave-celular` dentro de tu carpeta de usuario (Vite sirve todo lo que hay en la carpeta del proyecto, así que ahí se podría descargar), para que el enlace siga valiendo; borra ese archivo para generar otra. Sin la clave, el editor abre pero no puede leer ni guardar nada.
+- Solo se aceptan IPs privadas (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`). Desde la computadora, `localhost` sigue funcionando sin clave.
+- La primera vez, Windows puede preguntar si permites a **Node.js** usar la red: acepta solo en **redes privadas**. Si el celular no conecta, revisa que la red Wi-Fi de Windows sea de tipo **Privada**.
+- Úsalo solo en tu Wi-Fi de casa, no en redes públicas: mientras corre, cualquier aparato de esa red puede ver la app y los borradores (no modificarlos). Ciérralo con `Ctrl+C` al terminar.
+- Si la computadora tiene varias direcciones (por ejemplo `192.168.56.1` de VirtualBox), usa la de tu Wi-Fi.
+
 ## Crear una sorpresa
 
 **Con el editor (recomendado):** `npm run editor` → elige el día → agrega bloques → revisa la vista previa → activa **Publicada** → **Guardar y publicar**.
