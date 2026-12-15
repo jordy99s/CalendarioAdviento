@@ -15,6 +15,8 @@ export interface RenderContext {
    * Respuestas guardadas del día (ya acotadas a `day`) para los bloques `question`.
    * Si falta (vista previa del editor), el bloque guarda su estado solo en memoria.
    */
+  /** Zona horaria del calendario (las fechas del contenido se leen en esa hora). Por defecto, la del dispositivo. */
+  timeZone?: string;
   answers?: {
     get(id: string): 'yes' | 'no' | null;
     set(id: string, value: 'yes' | 'no' | null): void;

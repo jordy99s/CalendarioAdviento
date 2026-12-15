@@ -3,6 +3,7 @@
  * Adding a new block type = one entry in `blockSchemas` here + one renderer in `src/blocks/`.
  */
 import { ANSWER_ID, DEFAULT_ANSWER_ID, DEFAULT_CAKE_ID, DEFAULT_COUPON_ID } from './answer-id';
+import { parseCounterDate } from './counter-date';
 import type { Block, BlockType } from './types';
 import { isSafeMediaPath, safeExternalUrl } from './url';
 import { parseYouTubeId } from './youtube';
@@ -60,6 +61,7 @@ function answerId(raw: Record<string, unknown>, path: string): string[] {
 
 /** Velitas del pastel: "1" … "9" (el editor las elige en una lista). */
 export const CAKE_CANDLES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+export const COUNTER_DIRECTIONS = ['since', 'until'];
 
 /**
  * Validates a single block. Nested letters are rejected unless `allowLetter` is true, and nested
@@ -336,6 +338,41 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       const url = raw.url;
       if (typeof url !== 'string' || url.trim() === '') errors.push(`${path}.url: es obligatorio`);
       else if (safeExternalUrl(url) === null) errors.push(`${path}.url: debe ser una URL http o https válida`);
+      return errors;
+    },
+  },
+  counter: {
+    type: 'counter',
+    label: 'Contador de tiempo',
+    icon: 'counter',
+    fields: [
+      { key: 'direction', label: 'Qué cuenta', kind: 'select', options: COUNTER_DIRECTIONS },
+      {
+        key: 'date',
+        label: 'Fecha',
+        kind: 'text',
+        required: true,
+        help: 'Escríbela como 2025-04-26 (año-mes-día). Si quieres, añade la hora: 2025-04-26 20:30. Se usa la hora de Managua.',
+      },
+      { key: 'eyebrow', label: 'Texto pequeño de arriba', kind: 'text' },
+      { key: 'title', label: 'Título', kind: 'text', help: 'Por ejemplo: "Llevamos juntos…".' },
+      { key: 'caption', label: 'Texto de abajo', kind: 'textarea' },
+      { key: 'doneText', label: 'Mensaje al llegar la fecha (solo cuenta regresiva)', kind: 'text', help: 'Si lo dejas vacío se usa "¡Ya llegó el día!".' },
+    ],
+    create: () => ({ type: 'counter', direction: 'since', date: '' }),
+    validate(raw, path) {
+      const errors = [
+        ...text(raw, 'eyebrow', path, false),
+        ...text(raw, 'title', path, false),
+        ...text(raw, 'caption', path, false),
+        ...text(raw, 'doneText', path, false),
+      ];
+      if (parseCounterDate(raw.date) === null) {
+        errors.push(`${path}.date: debe ser una fecha real con el formato AAAA-MM-DD (opcional: AAAA-MM-DD HH:MM)`);
+      }
+      if (raw.direction !== undefined && !COUNTER_DIRECTIONS.includes(raw.direction as string)) {
+        errors.push(`${path}.direction: debe ser "since" (desde) o "until" (hasta)`);
+      }
       return errors;
     },
   },

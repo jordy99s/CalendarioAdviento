@@ -33,6 +33,7 @@ export function createPreview(config: CalendarConfig): Preview {
     const ctx: RenderContext = {
       day: day.day,
       resolveMedia: resolveEditorMedia,
+      timeZone: config.timezone,
       openLightbox: (images, index, trigger) => openLightbox(images, index, trigger),
     };
     const now = new Date();

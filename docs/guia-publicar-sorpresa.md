@@ -46,7 +46,7 @@ Si prefieres escribir el JSON a mano:
 4. Revisa con `npm run validate:content` y mira el resultado con `npm run dev` (en el panel **🛠 Sim** pon la fecha de ese día para poder abrirlo).
 5. Sigue desde el paso 4: `git add content`, `git commit`, `git push`.
 
-## Referencia rápida: los 12 bloques
+## Referencia rápida: los 13 bloques
 
 Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan con `media/`.
 
@@ -64,6 +64,7 @@ Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan co
 | `question` — pregunta con botones Sí / No (la respuesta queda guardada solo en el teléfono de ella; tú no la recibes) | **`question`**, `eyebrow`, `yesLabel`, `noLabel`, `yesReply`, `noReply`, `id` | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
 | `coupon` — vale con botón Canjear, que se inhabilita al usarlo (queda guardado solo en el teléfono de ella; tú no recibes aviso) | **`title`**, `eyebrow`, `description`, `buttonLabel`, `redeemedReply`, `id` | `{ "type": "coupon", "title": "Vale por una cita" }` |
 | `cake` — pastel de cumpleaños: ella apaga las velitas tocándolas (o soplando, si su teléfono deja usar el micrófono) y se revela lo de dentro, con confeti. Solo suelto en el día | `eyebrow`, `title`, `candles` (`"1"`–`"9"`), `age`, `doneTitle`, `wish`, `blocks`, `id` | `{ "type": "cake", "candles": "5", "blocks": [] }` |
+| `counter` — contador en vivo: tiempo desde una fecha (`since`) o cuenta regresiva hasta ella (`until`) | **`date`** (AAAA-MM-DD, opcional HH:MM), `direction`, `eyebrow`, `title`, `caption`, `doneText` | `{ "type": "counter", "date": "2025-04-26" }` |
 
 Un día completo con dos bloques:
 

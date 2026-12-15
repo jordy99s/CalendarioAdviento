@@ -29,11 +29,14 @@ const GLYPHS: Record<string, string> = {
   question: '❓',
   coupon: '🎟️',
   cake: '🎂',
+  counter: '⏳',
   link: '🔗',
 };
 const SELECT_LABELS: Record<string, string> = {
   normal: 'Normal',
   dedication: 'Dedicatoria',
+  since: 'Tiempo desde una fecha',
+  until: 'Cuenta regresiva hasta una fecha',
   ...Object.fromEntries(CAKE_CANDLES.map((n) => [n, n === '1' ? '1 velita' : `${n} velitas`])),
 };
 

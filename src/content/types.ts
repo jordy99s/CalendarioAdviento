@@ -45,6 +45,16 @@ export type Block =
       /** Lo que aparece cuando apaga todas las velitas. */
       blocks?: Block[];
       id?: string;
+    }
+  | {
+      type: 'counter';
+      /** "AAAA-MM-DD" o "AAAA-MM-DD HH:MM", en la hora del calendario. */
+      date: string;
+      /** "since": tiempo que ha pasado desde la fecha (por defecto); "until": cuenta regresiva. */
+      direction?: 'since' | 'until';
+      eyebrow?: string; title?: string; caption?: string;
+      /** Solo con "until": lo que se muestra cuando llega la fecha. */
+      doneText?: string;
     };
 export type BlockType = Block['type'];
 export interface DayContent {

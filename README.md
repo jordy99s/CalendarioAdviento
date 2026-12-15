@@ -186,7 +186,7 @@ Reglas:
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
 - Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
-### Los 12 tipos de bloque
+### Los 13 tipos de bloque
 
 | `type` | Para qué sirve | Campos (obligatorios en negrita) | Ejemplo mínimo |
 |---|---|---|---|
@@ -202,6 +202,7 @@ Reglas:
 | `question` | Pregunta navideña con dos botones, Sí y No; su respuesta queda guardada en su dispositivo y puede cambiarla | **`question`**, `eyebrow` (texto pequeño de arriba), `yesLabel` (por defecto `¡Sí!`), `noLabel` (por defecto `No`), `yesReply` y `noReply` (mensaje en texto plano según lo que responda), `id` (por defecto `pregunta`) | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
 | `coupon` | Vale con un botón **Canjear** que queda inhabilitado al usarlo; el canje se guarda en su dispositivo | **`title`**, `eyebrow`, `description`, `buttonLabel` (por defecto `Canjear`), `redeemedReply` (mensaje al canjearlo), `id` (por defecto `cupon`) | `{ "type": "coupon", "title": "Vale por una cita" }` |
 | `cake` | Pastel de cumpleaños: ella toca cada velita (o le sopla al teléfono, si hay micrófono) y, al apagar la última, cae confeti y aparece lo que va dentro. Queda guardado en su dispositivo. Solo suelto en el día, nunca dentro de otro bloque | `eyebrow`, `title`, `candles` (`"1"`–`"9"`, por defecto `"5"`), `age` (velas con forma de número, p. ej. `"25"`; reemplaza a `candles`), `doneTitle`, `wish`, `blocks` (lo que se revela; puede llevar una carta), `id` (por defecto `pastel`) | `{ "type": "cake", "candles": "5", "blocks": [ { "type": "letter", "content": "…" } ] }` |
+| `counter` | Contador en vivo (se mueve cada segundo): el tiempo que ha pasado desde una fecha, con el total en días, horas y minutos, o una cuenta regresiva hasta ella. Usa la hora del calendario (Managua) | **`date`** (`"2025-04-26"` o `"2025-04-26 20:30"`), `direction` (`since` por defecto, o `until`), `eyebrow`, `title`, `caption`, `doneText` (al llegar la fecha, solo con `until`) | `{ "type": "counter", "date": "2025-04-26", "title": "Llevamos juntos" }` |
 
 La guía rápida repite esta tabla con ejemplos más completos.
 
