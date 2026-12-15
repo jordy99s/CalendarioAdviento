@@ -1,0 +1,20 @@
+{
+  "day": 13,
+  "published": true,
+  "title": "Una invitación",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Mi princesa bella, hoy le tengo una pregunta y espero que me diga que sí."
+    },
+    {
+      "type": "question",
+      "eyebrow": "Una invitación para usted…",
+      "question": "¿Me acompaña a ver la película de Avengers: Doomsday el sábado 19 de diciembre?",
+      "yesLabel": "¡Sí!",
+      "noLabel": "No",
+      "yesReply": "¡Entonces es una cita! Ya estoy contando los días.",
+      "noReply": "Está bien, mi amor. Lo dejamos para otro día, pero la invitación sigue en pie."
+    }
+  ]
+}

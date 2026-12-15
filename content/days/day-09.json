@@ -1,0 +1,19 @@
+{
+  "day": 9,
+  "published": true,
+  "title": "Nuestra historia en cinco fechas",
+  "cover": "media/day-09/whatsapp-image-2026-12-14-at-7-21-36-pm.jpeg",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "media/day-09/whatsapp-image-2026-12-14-at-7-19-29-pm.jpeg",
+      "caption": "Nuestra primer cita"
+    },
+    {
+      "type": "letter",
+      "greeting": "Mi papita hermosa",
+      "content": "Hoy quiero contarle nuestra historia en cinco fechas, las que más llevo en el corazón.\n\n**30/03/2025:** la primera vez que hablamos. Con poca fé y con pocas esperanzas, jamás pensé que iba a encontrar al amor de mi vida en tinder, por eso le agradezco al universo y a la vida misma que después de un par de meses, logré conectar con usted.\n\n**05/04/2025:** nuestra primera cita. Recuerdo lo nervioso que estaba ese día, el corazón me iba a mil y me temblaba todo, y eso que apenas estaba en casa, pero sí estaba súper nervioso de conocerla y hablarle. El resto es historia jajaja.\n\n**26/04/2025:** el día que fuimos novios. Ya lo tenía un poco medio planeado, ya había hecho reservación en el lugar y recuerdo pensar que iba a ser una bonita sorpresa regalarle el libro de una película que le encanta (y a mí también) mucho. Creo que si no llevé flores fue para no delatarme tanto en que ese día le iba a pedir que fuese mi novia.\n\n**03/01/2026:** el día en que le hice la promesa de casarnos y estar juntos toda la vida. Este día no estuve nervioso, pero sí un poquito ya que no quería que viera la gran cajota donde estaba el anillo, que por suerte nunca lo descubrió, pero me gusta esa fecha (que aunque debió haber sido mucho más antes), porque sinceramente desde el día en que nos hicimos novios le juro que me hubiese saltado la parte del noviazgo completamente y le habría propuesto matrimonio en cambio. A las semanas de conocerla no me cabía la menor duda de querer pasar el resto de mi vida y el resto de la eternidad con usted mi amor.\n\n**Hoy:** otro día más en el que la elijo a usted, como todos desde entonces.\n\nY lo más bonito es que todavía nos faltan muchísimas fechas por escribir juntos.",
+      "signature": "Con todo mi amor, Jordy V."
+    }
+  ]
+}

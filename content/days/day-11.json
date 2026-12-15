@@ -1,0 +1,27 @@
+{
+  "day": 11,
+  "published": true,
+  "title": "Antes y ahora",
+  "cover": "media/day-11/whatsapp-image-2026-12-14-at-7-19-54-pm-2.jpeg",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Le tengo una comparación, mi amor."
+    },
+    {
+      "type": "image",
+      "src": "media/day-11/whatsapp-image-2026-12-14-at-7-20-19-pm.jpeg",
+      "caption": "Nuestro primer día como novios"
+    },
+    {
+      "type": "image",
+      "src": "media/day-11/whatsapp-image-2026-12-14-at-7-49-54-pm.jpeg",
+      "caption": "Nuestro primer año como novios"
+    },
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "Han cambiado muchas cosas desde esa primera foto, pero lo que siento cuando estoy a su lado no ha cambiado: solo ha crecido de manera exponencial a los límites del infinito y más allá.\n\n(Próximamente, nuestra primera foto como marido y mujer)."
+    }
+  ]
+}

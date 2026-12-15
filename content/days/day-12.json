@@ -1,0 +1,17 @@
+{
+  "day": 12,
+  "published": true,
+  "title": "Un mensajito en video",
+  "cover": "media/day-12/whatsapp-image-2026-12-14-at-7-47-04-pm.jpeg",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "El día 5 le dejé mi voz. Hoy quise que, además de oírme, también me viera."
+    },
+    {
+      "type": "video",
+      "src": "media/day-12/whatsapp-video-2026-12-14-at-7-53-54-pm.mp4",
+      "caption": "Para usted, mi princesa hermosa."
+    }
+  ]
+}

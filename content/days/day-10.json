@@ -1,0 +1,38 @@
+{
+  "day": 10,
+  "published": true,
+  "title": "Vales de diciembre",
+  "cover": "media/day-10/whatsapp-image-2026-12-14-at-7-27-42-pm.jpeg",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Hoy no le traigo un vale, mi amor, le traigo tres. Úselos cuando quiera: no vencen nunca."
+    },
+    {
+      "type": "coupon",
+      "id": "desayuno",
+      "eyebrow": "Vale número 1…",
+      "title": "Vale por un desayuno en el contil/contilito",
+      "buttonLabel": "Canjear",
+      "redeemedReply": "¡Canjeado! Mándeme una captura y vamos."
+    },
+    {
+      "type": "coupon",
+      "id": "masaje",
+      "eyebrow": "Vale número 2…",
+      "title": "Vale por un masaje",
+      "description": "Sin prisa y sin reloj, hasta que usted diga.",
+      "buttonLabel": "Canjear",
+      "redeemedReply": "¡Canjeado! Mándeme una captura y vaya preparándose."
+    },
+    {
+      "type": "coupon",
+      "id": "discusion",
+      "eyebrow": "Vale número 3…",
+      "title": "Vale por ganar una discusión",
+      "description": "Úselo cuando quiera y tendrá la razón, sin más preguntas.",
+      "buttonLabel": "Canjear",
+      "redeemedReply": "¡Canjeado! Usted gana mi amor (al menos por esta vez)."
+    }
+  ]
+}
