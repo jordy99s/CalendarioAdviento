@@ -37,6 +37,10 @@ export const ui = {
   loadErrorText: 'Revisa tu conexión y vuelve a intentarlo. Tu progreso está a salvo.',
   skip: 'Saltar',
   opening: 'Abriendo tu sorpresa…',
+  // casilla y apertura del día de su cumpleaños (calendar.json → birthdayDay)
+  birthdayAvailable: '¡Ábrame, cumpleañera!',
+  birthdaySub: 'Su cumpleaños',
+  birthdayOpening: 'Hoy es su día…',
   surpriseLabel: (day: number): string => `Sorpresa del día ${day}`,
   dayLabel: (day: number): string => `Día ${day}`,
   loadErrorHint: 'Revisa tu conexión y vuelve a intentarlo. Esta sorpresa sigue guardada para ti.',

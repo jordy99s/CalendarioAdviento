@@ -250,6 +250,14 @@
   container-type: inline-size; /* las casillas se dimensionan en cqw (ver tiles.css) */
 }
 
+/*
+ * Su cumpleaños destaca: en el móvil (3 columnas) la casilla ocupa dos filas. Las siguientes se
+ * acomodan alrededor sin dejar huecos. Desde tablet vuelve a ocupar una celda (ver tiles.css).
+ */
+.grid__cell--birthday {
+  grid-row: span 2;
+}
+
 /* La sorpresa final cierra el calendario: ancho completo en el móvil… */
 .grid__cell--final {
   grid-column: 1 / -1;
@@ -258,6 +266,10 @@
 @media (min-width: 600px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .grid__cell--birthday {
+    grid-row: auto;
   }
 
   /* …y dos columnas, centrada, desde tablet. */

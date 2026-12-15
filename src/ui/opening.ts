@@ -13,7 +13,7 @@
  * secuencia se salta sola y el contenido aparece directamente.
  */
 import { h } from './dom';
-import { burstParticles } from './effects';
+import { burstParticles, confettiRain } from './effects';
 import { ui } from './strings';
 import { renderTileArt, type TileVariant } from './tile';
 
@@ -48,7 +48,13 @@ export function openingDuration(isFinal: boolean): number {
 }
 
 /** Cuánta luz deja salir cada diseño (en el sobre, poca: no debe teñir la carta). */
-const LIGHT: Record<TileVariant, number> = { gift: 1, envelope: 0.28, window: 0.6, tag: 1, final: 0.9 };
+const LIGHT: Record<TileVariant, number> = { gift: 1, envelope: 0.28, window: 0.6, tag: 1, final: 0.9, birthday: 0.8 };
+
+/** El cumpleaños se toma el mismo tiempo que la caja final: es la otra sorpresa grande. */
+/** Cuánto se queda "Hoy es su día…" en pantalla después de abrirse la casilla. */
+const BIRTHDAY_HOLD_MS = 1100;
+
+const isBig = (variant: TileVariant, isFinal: boolean): boolean => isFinal || variant === 'birthday';
 
 /** Resuelve cuando todas terminan o, como tarde, un poco después de lo que deberían tardar. */
 async function untilDone(animations: Animation[]): Promise<void> {
@@ -99,7 +105,8 @@ function draw(stage: HTMLElement, variant: TileVariant, opts: OpeningOptions): {
   stage.classList.add('opening', `opening--${variant}`);
   stage.classList.toggle('opening--final', opts.isFinal);
   stage.replaceChildren(h('span', { class: 'opening__glow', 'aria-hidden': 'true' }));
-  if (opts.isFinal) stage.append(h('span', { class: 'opening__rays', 'aria-hidden': 'true' }));
+  if (isBig(variant, opts.isFinal)) stage.append(h('span', { class: 'opening__rays', 'aria-hidden': 'true' }));
+  if (variant === 'birthday') stage.append(h('p', { class: 'opening__note hand', 'aria-hidden': 'true' }, ui.birthdayOpening));
   stage.append(frame, h('p', { class: 'sr-only', role: 'status' }, ui.opening), skip);
   return { frame, tile, skip };
 }
@@ -148,6 +155,14 @@ function openVariant(variant: TileVariant, tile: HTMLElement, ms: number, add: A
       add(q('.art--stamp'), [{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: 'rotate(160deg) scale(0.4)', opacity: 0 }], { duration: ms * 0.7 });
       break;
     }
+    case 'birthday': {
+      // Los globos se van volando, los banderines suben y el pastel se queda con sus velitas encendidas.
+      add(q('.art--balloons'), [{ transform: 'translateY(0) rotate(0deg)', opacity: 1 }, { transform: 'translateY(-260%) rotate(-8deg)', opacity: 0 }], { duration: ms * 1.4, easing: 'ease-in' });
+      add(q('.art--flags'), [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-40%)', opacity: 0 }], { duration: ms * 0.7, delay: ms * 0.2 });
+      add(q('.art--sub'), [{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.5 });
+      add(q('.art--cake'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }], { duration: ms, delay: ms * 0.2 });
+      break;
+    }
     case 'final': {
       add(q('.art--bow'), [{ transform: 'translateY(0) scale(1)', opacity: 1 }, { transform: 'translateY(-90%) scale(1.25)', opacity: 0 }], { duration: ms * 0.55 });
       add(q('.art--knot'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: ms * 0.55 });
@@ -165,7 +180,8 @@ function openVariant(variant: TileVariant, tile: HTMLElement, ms: number, add: A
  */
 export async function playOpeningSequence(stage: HTMLElement, variant: TileVariant, opts: OpeningOptions): Promise<void> {
   const { frame, tile, skip } = draw(stage, variant, opts);
-  const t = timingFor(opts.isFinal);
+  const big = isBig(variant, opts.isFinal);
+  const t = timingFor(big);
   const running = new Set<Animation>();
   let skipped = false;
 
@@ -229,18 +245,29 @@ export async function playOpeningSequence(stage: HTMLElement, variant: TileVaria
     add(stage.querySelector('.opening__glow'), [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: t.open });
     add(stage.querySelector('.opening__rays'), [{ opacity: 0, transform: 'scale(0.5) rotate(0deg)' }, { opacity: 0.9, transform: 'scale(1) rotate(30deg)' }], { duration: t.open });
     openVariant(variant, tile, t.open, add);
+    // "Hoy es su día…" aparece y se queda un momento antes de dar paso al pastel.
+    add(
+      stage.querySelector('.opening__note'),
+      [
+        { opacity: 0, transform: 'translateY(12px)' },
+        { opacity: 1, transform: 'translateY(0)', offset: 0.35 },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: t.open + BIRTHDAY_HOLD_MS, delay: t.open * 0.2 },
+    );
 
     // 3 · corazones y destellos justo cuando la caja cede
     if (!skipped && opts.particles !== false) {
       const burst = (): void => {
         if (skipped || !stage.isConnected) return;
         void burstParticles(frame.getBoundingClientRect(), {
-          count: opts.isFinal ? 40 : 16,
+          count: big ? 40 : 16,
           kinds: ['heart', 'sparkle'],
-          gold: opts.isFinal,
+          gold: big,
         });
       };
       burst();
+      if (variant === 'birthday') confettiRain(70);
     }
     await settle();
   } finally {

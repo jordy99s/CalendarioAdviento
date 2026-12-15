@@ -780,6 +780,190 @@
   height: 5.5cqw;
 }
 
+/* ======================================================== diseño: CUMPLEAÑOS == */
+
+/*
+ * El día de su cumpleaños (calendar.json → birthdayDay). Diseño alto: banderines, el número en
+ * lámina, "Su cumpleaños", un racimo de globos y un pastel con tres velitas que se encienden cuando
+ * ya se puede abrir. En el móvil la celda ocupa dos filas (app.css); fuera de la rejilla (apertura)
+ * conserva la proporción alta. Desde tablet la celda es normal y el diseño se compacta (abajo).
+ */
+.tile--birthday {
+  aspect-ratio: 3 / 6;
+  box-shadow:
+    inset 0 0 0 2px rgb(212 175 119 / 0.95),
+    var(--shadow-paper);
+}
+
+.grid__cell--birthday .tile--birthday {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+.tile--birthday .tile__art {
+  background:
+    radial-gradient(circle at 18% 38%, rgb(212 175 119 / 0.55) 0 1.3cqw, transparent 1.5cqw),
+    radial-gradient(circle at 84% 30%, rgb(199 67 93 / 0.45) 0 1.1cqw, transparent 1.3cqw),
+    radial-gradient(circle at 10% 70%, rgb(120 45 69 / 0.35) 0 1cqw, transparent 1.2cqw),
+    radial-gradient(circle at 90% 62%, rgb(212 175 119 / 0.6) 0 1.4cqw, transparent 1.6cqw),
+    radial-gradient(circle at 72% 46%, rgb(255 255 255 / 0.8) 0 0.9cqw, transparent 1.1cqw),
+    radial-gradient(circle at 28% 52%, rgb(255 255 255 / 0.7) 0 0.8cqw, transparent 1cqw),
+    linear-gradient(172deg, #fff1f4 0%, var(--blush) 42%, var(--rose) 100%);
+}
+
+.tile--birthday .art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tile--birthday .art--flags {
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.tile--birthday .tile__num,
+.tile--birthday.tile--locked .tile__num {
+  top: 20cqw;
+  left: 0;
+  right: 0;
+  font-size: 34cqw;
+}
+
+.tile--birthday .art--sub {
+  z-index: 2;
+  top: 56cqw;
+  left: 4cqw;
+  right: 4cqw;
+  font-family: var(--font-hand);
+  font-size: 13cqw;
+  line-height: 1.05;
+  color: var(--wine);
+}
+
+.tile--birthday .art--balloons {
+  top: 74cqw;
+  left: 13cqw;
+  width: 74cqw;
+}
+
+.tile--birthday .art--cake {
+  left: 4cqw;
+  bottom: 12cqw;
+  width: 92cqw;
+}
+
+.tile--birthday.tile--available .art--cake {
+  bottom: 34cqw;
+}
+
+.tile--birthday .bd-flame {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.tile--birthday.tile--available .bd-flame,
+.opening--birthday .bd-flame {
+  opacity: 1;
+  animation: bd-flicker 0.9s ease-in-out infinite alternate;
+}
+
+.tile--birthday .bd-flame:nth-of-type(2n) {
+  animation-delay: -0.4s;
+}
+
+@keyframes bd-flicker {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  50% {
+    transform: scale(0.92, 1.08) skewX(-4deg);
+  }
+  100% {
+    transform: scale(1.05, 0.94) skewX(3deg);
+  }
+}
+
+.tile--birthday.tile--available .bd-balloon {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bd-bob 3.2s ease-in-out infinite;
+}
+
+.tile--birthday .bd-balloon:nth-child(2) {
+  animation-delay: -1.1s;
+}
+
+.tile--birthday .bd-balloon:nth-child(3) {
+  animation-delay: -2.2s;
+}
+
+@keyframes bd-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+
+.tile--birthday.tile--available {
+  animation: bd-glow 2.2s ease-in-out infinite;
+}
+
+@keyframes bd-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 2px rgb(212 175 119 / 0.95),
+      0 0 0 0 rgb(212 175 119 / 0),
+      var(--shadow-paper);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 2px rgb(212 175 119 / 1),
+      0 0 22px 6px rgb(212 175 119 / 0.65),
+      var(--shadow-paper);
+  }
+}
+
+/* Abierta: la Polaroid lleva marco dorado. */
+.tile--birthday.tile--opened {
+  background: linear-gradient(150deg, #f6e7c8, #e8cf9f 45%, #f6e7c8);
+}
+
+/* Desde tablet la casilla ocupa una sola celda: sin globos ni subtítulo, pastel y número más juntos. */
+@media (min-width: 600px) {
+  .grid__cell--birthday .tile--birthday {
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
+
+  .grid .tile--birthday .art--balloons,
+  .grid .tile--birthday .art--sub {
+    display: none;
+  }
+
+  .grid .tile--birthday .tile__num {
+    top: 17cqw;
+    font-size: 30cqw;
+  }
+
+  .grid .tile--birthday .art--cake {
+    left: 16cqw;
+    bottom: 8cqw;
+    width: 68cqw;
+  }
+
+  .grid .tile--birthday.tile--available .art--cake {
+    bottom: 24cqw;
+  }
+}
+
 /* ============================================================ ABIERTA == */
 
 /* Polaroid: marco blanco, foto, pie manuscrito y un corazón de recuerdo descubierto. */

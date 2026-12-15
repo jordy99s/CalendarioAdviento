@@ -62,7 +62,8 @@ export function createCalendarView(deps: CalendarViewDeps): CalendarView {
   const tiles = new Map<number, HTMLButtonElement>();
   const grid = h('ul', { class: 'grid', 'aria-label': ui.calendar });
   for (const day of days) {
-    grid.append(h('li', { class: day === final ? 'grid__cell grid__cell--final' : 'grid__cell', dataset: { day: String(day) } }));
+    const cell = day === final ? 'grid__cell grid__cell--final' : tileVariant(day, config) === 'birthday' ? 'grid__cell grid__cell--birthday' : 'grid__cell';
+    grid.append(h('li', { class: cell, dataset: { day: String(day) } }));
   }
 
   const el = h('section', { class: 'container calendar' }, hero, status, grid);

@@ -321,4 +321,38 @@ describe('router y variantes', () => {
     expect(tileVariant(24, config)).toBe('tag');
     expect(tileVariant(25, config)).toBe('final');
   });
+
+  it('tileVariant: el día de su cumpleaños es "birthday" (nunca le quita su caja a la final)', () => {
+    config.birthdayDay = 21;
+    expect(tileVariant(21, config)).toBe('birthday');
+    expect(tileVariant(20, config)).toBe('tag');
+    config.birthdayDay = 24;
+    expect(tileVariant(24, config)).toBe('final');
+  });
+});
+
+describe('casilla de cumpleaños', () => {
+  it('disponible: diseño propio, su mensaje y la celda que ocupa dos filas', () => {
+    config.birthdayDay = 3; // el reloj de las pruebas está en el 3 de diciembre
+    const { root } = mount({ manifest: manifestOf(1, 2, 3) });
+    const t = tile(root, 3);
+    expect(t.classList.contains('tile--birthday')).toBe(true);
+    expect(t.classList.contains('tile--available')).toBe(true);
+    expect(t.querySelector('.tile__label')!.textContent).toBe(ui.birthdayAvailable);
+    expect(t.querySelector('.art--cake svg')).not.toBeNull();
+    expect(t.querySelector('.art--sub')!.textContent).toBe(ui.birthdaySub);
+    expect(t.getAttribute('aria-label')).toBe(ui.tileAvailable(3));
+    expect(t.closest('li')!.classList.contains('grid__cell--birthday')).toBe(true);
+    expect(tile(root, 2).closest('li')!.classList.contains('grid__cell--birthday')).toBe(false);
+  });
+
+  it('bloqueada: mismo diseño con candado y sin su título', () => {
+    config.birthdayDay = 21;
+    const { root } = mount();
+    const t = tile(root, 21);
+    expect(t.classList.contains('tile--birthday')).toBe(true);
+    expect(t.classList.contains('tile--locked')).toBe(true);
+    expect(t.querySelector('.tile__lock')).not.toBeNull();
+    expect(t.textContent).not.toContain('Título secreto');
+  });
 });

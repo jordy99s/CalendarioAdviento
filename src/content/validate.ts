@@ -149,6 +149,15 @@ export function validateCalendar(raw: unknown): ValidationResult<CalendarConfig>
     errors.push('buildLookaheadDays: debe ser un entero mayor o igual a 0');
   }
 
+  // birthdayDay (opcional): un día del calendario que no sea el último (ese tiene su caja final).
+  if (raw.birthdayDay !== undefined && raw.birthdayDay !== null) {
+    const last = raw.enableDay25 === true ? 25 : raw.endDay;
+    const b = raw.birthdayDay;
+    if (!isInt(b) || !isInt(raw.startDay) || !isInt(last) || b < raw.startDay || b >= last) {
+      errors.push(`birthdayDay: debe ser un día del calendario anterior al último${isInt(last) ? ` (${String(raw.startDay)}–${last - 1})` : ''}`);
+    }
+  }
+
   // order: "chronological" or an exact permutation of the calendar's days
   if (raw.order !== 'chronological') {
     if (!Array.isArray(raw.order)) {

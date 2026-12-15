@@ -14,13 +14,14 @@ vi.mock('../../src/ui/celebration', () => ({ showCelebration: vi.fn(async () => 
 vi.mock('../../src/ui/effects', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/ui/effects')>()),
   burstParticles: vi.fn(async () => {}),
+  confettiRain: vi.fn(() => () => {}),
 }));
 
 import { loadDay } from '../../src/content/loader';
 import { createApp, registerSurpriseHandlers, type AppController } from '../../src/ui/app';
 import { renderAlbum } from '../../src/ui/album';
 import { showCelebration } from '../../src/ui/celebration';
-import { burstParticles } from '../../src/ui/effects';
+import { burstParticles, confettiRain } from '../../src/ui/effects';
 import { openModal } from '../../src/ui/modal';
 import { createMusicController } from '../../src/ui/music';
 import { openingDuration, playOpeningSequence } from '../../src/ui/opening';
@@ -86,6 +87,7 @@ beforeEach(() => {
   vi.mocked(loadDay).mockImplementation(async (entry) => makeDay(entry.day, { title: `Título ${entry.day}`, blocks: [{ type: 'text', content: `Contenido del día ${entry.day}` }] }));
   vi.mocked(showCelebration).mockClear();
   vi.mocked(burstParticles).mockClear();
+  vi.mocked(confettiRain).mockClear();
   registerSurpriseHandlers(createSurpriseHandlers());
 });
 
@@ -287,6 +289,26 @@ describe('secuencia de apertura', () => {
     document.body.append(stage);
     await playOpeningSequence(stage, 'gift', { reducedMotion: false, isFinal: false, day: 1, particles: false });
     expect(burstParticles).not.toHaveBeenCalled();
+  });
+
+  it('cumpleaños: su casilla alta, "Hoy es su día…", 40 partículas doradas y confeti', async () => {
+    const stage = document.createElement('div');
+    document.body.append(stage);
+    await playOpeningSequence(stage, 'birthday', { reducedMotion: false, isFinal: false, day: 21 });
+    expect(stage.classList.contains('opening--birthday')).toBe(true);
+    expect(stage.querySelector('.opening__tile.tile--birthday .art--cake svg')).not.toBeNull();
+    expect(stage.querySelector('.opening__note')!.textContent).toBe(ui.birthdayOpening);
+    expect(stage.querySelector('.opening__rays')).not.toBeNull();
+    expect(vi.mocked(burstParticles).mock.calls[0]![1]).toMatchObject({ count: 40, gold: true });
+    expect(confettiRain).toHaveBeenCalledTimes(1);
+  });
+
+  it('cumpleaños sin partículas: ni corazones ni confeti', async () => {
+    const stage = document.createElement('div');
+    document.body.append(stage);
+    await playOpeningSequence(stage, 'birthday', { reducedMotion: false, isFinal: false, day: 21, particles: false });
+    expect(burstParticles).not.toHaveBeenCalled();
+    expect(confettiRain).not.toHaveBeenCalled();
   });
 
   it('en el día final lanza 40 partículas doradas', async () => {

@@ -13,6 +13,7 @@
   "unlockTime": "00:00",
   "order": "chronological",
   "buildLookaheadDays": 1,
+  "birthdayDay": 21,
   "welcome": {
     "title": "Mi Sharita",
     "subtitle": "24 días, 24 pequeñas razones para recordarle lo especial que es para mí.",

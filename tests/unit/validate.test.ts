@@ -216,6 +216,21 @@ describe('validateCalendar', () => {
   it('rejects non-objects', () => {
     expect(validateCalendar(null).ok).toBe(false);
   });
+  it('birthdayDay: optional day of the calendar, never the final one', () => {
+    const c = calendar();
+    c.birthdayDay = 21;
+    expect(validateCalendar(c).ok).toBe(true);
+    for (const bad of [0, 26, 24, 2.5, '21'] as unknown[]) {
+      (c as { birthdayDay?: unknown }).birthdayDay = bad;
+      const r = validateCalendar(c);
+      expect(r.ok, String(bad)).toBe(false);
+      expect(r.errors.some((e) => e.startsWith('birthdayDay'))).toBe(true);
+    }
+    c.enableDay25 = true;
+    c.order = 'chronological';
+    c.birthdayDay = 24;
+    expect(validateCalendar(c).ok).toBe(true);
+  });
   it('rejects an order with a repeated day', () => {
     const c = calendar();
     c.order = Array.from({ length: 24 }, (_, i) => i + 1);

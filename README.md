@@ -186,7 +186,7 @@ Reglas:
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
 - Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
-### Los 11 tipos de bloque
+### Los 12 tipos de bloque
 
 | `type` | Para qué sirve | Campos (obligatorios en negrita) | Ejemplo mínimo |
 |---|---|---|---|
@@ -201,6 +201,7 @@ Reglas:
 | `link` | Botón con enlace externo `http(s)` | **`url`**, **`label`**, `description` | `{ "type": "link", "url": "https://ejemplo.com", "label": "Ver" }` |
 | `question` | Pregunta navideña con dos botones, Sí y No; su respuesta queda guardada en su dispositivo y puede cambiarla | **`question`**, `eyebrow` (texto pequeño de arriba), `yesLabel` (por defecto `¡Sí!`), `noLabel` (por defecto `No`), `yesReply` y `noReply` (mensaje en texto plano según lo que responda), `id` (por defecto `pregunta`) | `{ "type": "question", "question": "¿Pasamos la Navidad juntos?", "yesReply": "Entonces es una cita.", "noReply": "Igual te quiero muchísimo." }` |
 | `coupon` | Vale con un botón **Canjear** que queda inhabilitado al usarlo; el canje se guarda en su dispositivo | **`title`**, `eyebrow`, `description`, `buttonLabel` (por defecto `Canjear`), `redeemedReply` (mensaje al canjearlo), `id` (por defecto `cupon`) | `{ "type": "coupon", "title": "Vale por una cita" }` |
+| `cake` | Pastel de cumpleaños: ella toca cada velita (o le sopla al teléfono, si hay micrófono) y, al apagar la última, cae confeti y aparece lo que va dentro. Queda guardado en su dispositivo. Solo suelto en el día, nunca dentro de otro bloque | `eyebrow`, `title`, `candles` (`"1"`–`"9"`, por defecto `"5"`), `age` (velas con forma de número, p. ej. `"25"`; reemplaza a `candles`), `doneTitle`, `wish`, `blocks` (lo que se revela; puede llevar una carta), `id` (por defecto `pastel`) | `{ "type": "cake", "candles": "5", "blocks": [ { "type": "letter", "content": "…" } ] }` |
 
 La guía rápida repite esta tabla con ejemplos más completos.
 
@@ -306,6 +307,7 @@ Todo está en `content/calendar.json`. Tras editarlo, ejecuta `npm run validate:
 | `unlockTime` | Hora del desbloqueo `HH:MM` (`00:00`). |
 | `order` | `"chronological"` o una lista con todos los días en el orden de casillas que quieras (cada día exactamente una vez). |
 | `buildLookaheadDays` | Cuántos días de antelación puede tener un día para entrar al despliegue (1). Con 0 solo se despliega lo ya desbloqueado, pero entonces el nuevo día depende de que corra el despliegue justo tras la medianoche. |
+| `birthdayDay` | Opcional. El día de su cumpleaños: esa casilla tiene diseño propio (banderines, globos y pastel; en el móvil ocupa dos filas) y una apertura especial con confeti. Debe ser un día del calendario anterior al último. |
 | `welcome.title` · `subtitle` · `paragraphs` · `signoff` · `button` | Texto de la pantalla de bienvenida (sobre). |
 | `messages.locked` | Frases que salen al tocar una casilla bloqueada. |
 | `messages.pending` | Frase para un día ya desbloqueado pero sin sorpresa publicada. |

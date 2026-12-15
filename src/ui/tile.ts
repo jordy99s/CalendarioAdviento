@@ -5,16 +5,21 @@ import type { DayState } from '../core/state';
 import { lastDay, unlockInstant } from '../core/time';
 import { formatRemainingLong } from './countdown';
 import { h } from './dom';
+import { birthdayArt, type BirthdayPart } from './birthday-art';
 import { icon } from './icons';
 import { ui } from './strings';
 
-export type TileVariant = 'gift' | 'envelope' | 'window' | 'tag' | 'final';
+export type TileVariant = 'gift' | 'envelope' | 'window' | 'tag' | 'final' | 'birthday';
 
 const ROTATION: readonly TileVariant[] = ['gift', 'envelope', 'window', 'tag'];
 
-/** El último día es siempre "final"; el resto rota entre cuatro diseños para que la rejilla no sea uniforme. */
+/**
+ * El último día es siempre "final" y el de su cumpleaños (`birthdayDay`), "birthday"; el resto rota
+ * entre cuatro diseños para que la rejilla no sea uniforme.
+ */
 export function tileVariant(day: number, config: CalendarConfig): TileVariant {
   if (day === lastDay(config)) return 'final';
+  if (day === config.birthdayDay) return 'birthday';
   return ROTATION[(((day - 1) % 4) + 4) % 4] ?? 'gift';
 }
 
@@ -38,6 +43,7 @@ const ART: Record<TileVariant, readonly string[]> = {
   window: ['frame', 'glass', 'snow', 'sill'],
   tag: ['thread', 'tag', 'stamp'],
   final: ['lid', 'ribbon', 'band', 'bow', 'knot'],
+  birthday: ['flags', 'balloons', 'cake', 'sub'],
 };
 
 /** Piezas decorativas de un diseño; también las usa la secuencia de apertura (opening.ts). */
@@ -47,6 +53,10 @@ export function renderTileArt(variant: TileVariant): HTMLElement {
     const piece = h('i', { class: `art art--${part}` });
     if (variant === 'tag' && part === 'stamp') piece.append(icon('heartFilled', { size: 12 }));
     if (variant === 'final' && part === 'knot') piece.append(icon('star', { size: 22 }));
+    if (variant === 'birthday') {
+      if (part === 'sub') piece.textContent = ui.birthdaySub;
+      else piece.append(birthdayArt(part as BirthdayPart));
+    }
     wrap.append(piece);
   }
   return wrap;
@@ -132,7 +142,7 @@ export function renderTile(day: number, state: DayState, opts: TileOptions): HTM
       el.append(
         renderTileArt(variant),
         num,
-        h('span', { class: 'tile__label hand' }, pickMessage(opts.config.messages.available, 0)),
+        h('span', { class: 'tile__label hand' }, variant === 'birthday' ? ui.birthdayAvailable : pickMessage(opts.config.messages.available, 0)),
         ...sparkles(),
       );
       break;
