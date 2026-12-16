@@ -1,0 +1,16 @@
+{
+  "day": 16,
+  "published": true,
+  "title": "Cada segundo con usted cuenta",
+  "cover": "media/day-16/whatsapp-image-2026-12-14-at-7-20-19-pm.jpeg",
+  "blocks": [
+    {
+      "type": "counter",
+      "direction": "since",
+      "date": "2025-04-26",
+      "eyebrow": "Desde el 26 de abril de 2025…",
+      "title": "Llevamos juntos",
+      "caption": "Y cada uno de esos segundos ha valido la pena, mi amor."
+    }
+  ]
+}
