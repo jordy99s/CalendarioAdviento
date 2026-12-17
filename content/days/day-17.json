@@ -1,0 +1,38 @@
+{
+  "day": 17,
+  "published": true,
+  "title": "Nuestra historia en tarjetas",
+  "blocks": [
+    {
+      "type": "flipcards",
+      "intro": "Toque cada fecha para recordar qué pasó ese día.",
+      "cards": [
+        {
+          "front": "30 de marzo de 2025",
+          "back": "La primera vez que hablamos."
+        },
+        {
+          "front": "5 de abril de 2025",
+          "back": "Nuestra primera cita."
+        },
+        {
+          "front": "26 de abril de 2025",
+          "back": "El día que empezamos a ser novios."
+        },
+        {
+          "front": "3 de enero de 2026",
+          "back": "El día que le prometí que nos íbamos a casar."
+        },
+        {
+          "front": "Diciembre de 2026",
+          "back": "Este calendario: 24 sorpresas, todas para usted."
+        },
+        {
+          "front": "Lo que sigue…",
+          "back": "Nuestro hogar, nuestra boda… y toda una vida juntos."
+        }
+      ],
+      "doneText": "Y esta historia apenas empieza."
+    }
+  ]
+}
