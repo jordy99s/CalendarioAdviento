@@ -55,7 +55,16 @@ export type Block =
       eyebrow?: string; title?: string; caption?: string;
       /** Solo con "until": lo que se muestra cuando llega la fecha. */
       doneText?: string;
+    }
+  | {
+      type: 'flipcards';
+      title?: string; intro?: string;
+      /** De 1 a 12 tarjetas; la imagen (opcional) va en el frente. */
+      cards: FlipCard[];
+      /** Mensaje al voltearlas todas. */
+      doneText?: string;
     };
+export interface FlipCard { front: string; back: string; image?: string; alt?: string }
 export type BlockType = Block['type'];
 export interface DayContent {
   day: number; published: boolean; title: string; subtitle?: string;

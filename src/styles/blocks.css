@@ -1456,6 +1456,196 @@ html:not([data-effects='off']) .counter__sep {
   }
 }
 
+/* ------------------------------------------------------------ tarjetas -- */
+
+/* Rejilla de tarjetas: el frente es rosa con filete dorado; al tocarla gira y muestra el papel de atrás. */
+.flipcards {
+  text-align: center;
+}
+
+.flipcards__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.flipcards__intro {
+  margin: 0 0 var(--space-4);
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.flipcards__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flipcards__grid--single {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+@media (min-width: 600px) {
+  .flipcards__grid:not(.flipcards__grid--single) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.flipcards__grid > li {
+  display: flex;
+}
+
+.flipcard {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flipcard:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: var(--radius-m);
+}
+
+/* Las dos caras ocupan la misma celda: la tarjeta crece con la cara más larga. */
+.flipcard__inner {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-soft);
+}
+
+.flipcard.is-flipped .flipcard__inner {
+  transform: rotateY(180deg);
+}
+
+.flipcard__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-m);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow-wrap: anywhere;
+}
+
+.flipcard__front {
+  position: relative;
+  color: var(--cream);
+  background:
+    radial-gradient(circle at 20% 18%, rgb(255 255 255 / 0.22) 0 1.5px, transparent 2.5px) 0 0 / 22px 22px,
+    linear-gradient(160deg, var(--red) 0%, var(--wine) 100%);
+  box-shadow:
+    inset 0 0 0 5px rgb(120 45 69 / 0.35),
+    inset 0 0 0 6.5px rgb(212 175 119 / 0.9),
+    var(--shadow-paper);
+}
+
+.flipcard__front .flipcard__text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 4.6vw, 1.3rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.flipcard__hint {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  color: rgb(243 221 176 / 0.95);
+}
+
+.flipcard--photo .flipcard__front {
+  justify-content: flex-start;
+  padding-top: var(--space-3);
+}
+
+.flipcard--photo .flipcard__front img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--radius-m) - 6px);
+  box-shadow: 0 0 0 2px rgb(212 175 119 / 0.9);
+}
+
+.flipcard__back {
+  transform: rotateY(180deg);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px rgb(212 175 119 / 0.8),
+    var(--shadow-lift);
+}
+
+.flipcard__back::before {
+  content: '♥';
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.flipcard__back .flipcard__text {
+  font-size: 1rem;
+  line-height: 1.4;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.flipcards__progress {
+  margin: var(--space-3) 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.flipcards__done {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.flipcards__done[hidden] {
+  display: none;
+}
+
+html[data-effects='off'] .flipcard__inner {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipcard__inner {
+    transition: none;
+  }
+}
+
 /* ------------------------------------------------------------- enlace -- */
 
 .block--link {

@@ -103,7 +103,11 @@ function collectFromBlocks(blocks: Block[], out: Set<string>): void {
         b.images.forEach((i) => add(i.src));
         break;
       case 'letter':
+      case 'cake':
         if (b.blocks) collectFromBlocks(b.blocks, out);
+        break;
+      case 'flipcards':
+        b.cards.forEach((c) => add(c.image));
         break;
       default:
         break;

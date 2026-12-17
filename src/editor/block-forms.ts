@@ -2,8 +2,8 @@
  * Formularios generados desde `blockSchemas[type].fields`: un tipo de bloque nuevo aparece en el editor
  * sin tocar este archivo (solo hace falta una entrada en el esquema y un renderer).
  */
-import { blockSchemas, CAKE_CANDLES, type FieldSpec } from '../content/block-schema';
-import type { Block, BlockType, DayContent, MediaImage } from '../content/types';
+import { blockSchemas, CAKE_CANDLES, MAX_FLIP_CARDS, type FieldSpec } from '../content/block-schema';
+import type { Block, BlockType, DayContent, FlipCard, MediaImage } from '../content/types';
 import { h } from '../ui/dom';
 import {
   markdownField,
@@ -30,6 +30,7 @@ const GLYPHS: Record<string, string> = {
   coupon: '🎟️',
   cake: '🎂',
   counter: '⏳',
+  flipcards: '🃏',
   link: '🔗',
 };
 const SELECT_LABELS: Record<string, string> = {
@@ -147,6 +148,68 @@ function imageListField(env: FormEnv, block: Rec, spec: FieldSpec, path: string)
   );
 }
 
+/* ----------------------------------------------------------- card-list -- */
+
+function cardListField(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTMLElement {
+  if (!Array.isArray(block[spec.key])) block[spec.key] = [];
+  const cards = block[spec.key] as FlipCard[];
+  const listPath = `${path}.${spec.key}`;
+  const list = h('div', { class: 'ed-items' });
+  const add = h('button', { type: 'button', class: 'ed-btn' }, '＋ Agregar tarjeta');
+
+  function render(focus?: { index: number; act: string }): void {
+    add.disabled = cards.length >= MAX_FLIP_CARDS;
+    add.title = add.disabled ? `Como máximo ${MAX_FLIP_CARDS} tarjetas` : '';
+    list.replaceChildren(
+      ...cards.map((card, i) => {
+        const base = `${listPath}[${i}]`;
+        const buttons = itemButtons(i, cards.length, `la tarjeta ${i + 1}`, {
+          move(dir) {
+            move(cards, i, i + dir);
+            env.changed();
+            render({ index: i + dir, act: dir < 0 ? 'up' : 'down' });
+          },
+          remove() {
+            if (!confirm(`¿Quitar la tarjeta ${i + 1}?`)) return;
+            cards.splice(i, 1);
+            env.changed();
+            render({ index: Math.min(i, cards.length - 1), act: 'del' });
+          },
+        });
+        return h(
+          'div',
+          { class: 'ed-item', dataset: { item: String(i) } },
+          h('div', { class: 'ed-item__head' }, h('strong', {}, `Tarjeta ${i + 1}`), h('span', { class: 'ed-actions' }, buttons.up, buttons.down, buttons.del)),
+          textField(env, { label: 'Frente (lo que ve primero)', path: `${base}.front`, required: true, value: card.front ?? '', onInput: (v) => { card.front = v; } }),
+          textField(env, { label: 'Reverso (al voltearla)', path: `${base}.back`, required: true, multiline: true, rows: 3, value: card.back ?? '', onInput: (v) => { card.back = v; } }),
+          mediaField(env, { label: 'Foto en el frente (opcional)', path: `${base}.image`, kind: 'image', value: card.image ?? '', onInput: (v) => { if (v) card.image = v; else delete card.image; } }),
+          textField(env, { label: 'Descripción de la foto (accesibilidad)', path: `${base}.alt`, value: card.alt ?? '', onInput: (v) => { if (v) card.alt = v; else delete card.alt; } }),
+        );
+      }),
+    );
+    if (focus) refocus(list, focus.index, focus.act);
+  }
+
+  add.addEventListener('click', () => {
+    if (cards.length >= MAX_FLIP_CARDS) return;
+    cards.push({ front: '', back: '' });
+    env.changed();
+    render({ index: cards.length - 1, act: 'up' });
+  });
+
+  render();
+  const id = uid();
+  return h(
+    'div',
+    { class: 'ed-field ed-field--group', role: 'group', 'aria-labelledby': id },
+    h('span', { class: 'ed-field__label', id }, spec.label, spec.required ? h('span', { class: 'ed-field__req' }, ' *') : null),
+    spec.help ? h('p', { class: 'ed-field__help' }, spec.help) : null,
+    list,
+    h('div', { class: 'ed-actions ed-actions--wrap' }, add),
+    env.errors.slot(listPath),
+  );
+}
+
 /* --------------------------------------------------------- campos de un bloque -- */
 
 function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTMLElement {
@@ -176,6 +239,8 @@ function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTML
       return selectField(env, { ...common, value: str() || (spec.options?.[0] ?? ''), options: spec.options ?? [], labels: SELECT_LABELS, onInput: set });
     case 'image-list':
       return imageListField(env, block, spec, path);
+    case 'card-list':
+      return cardListField(env, block, spec, path);
     case 'blocks': {
       if (!Array.isArray(block[spec.key])) block[spec.key] = [];
       const id = uid();

@@ -69,6 +69,25 @@ describe('collectMediaPaths', () => {
       ].sort(),
     );
   });
+  test('also finds photos revealed by a cake (even inside its letter) and on flip cards', () => {
+    const day = makeDay(21, {
+      blocks: [
+        {
+          type: 'cake',
+          blocks: [img('media/day-21/in-cake.jpg'), { type: 'letter', content: 'x', blocks: [img('media/day-21/in-cake-letter.jpg')] }],
+        },
+        {
+          type: 'flipcards',
+          cards: [
+            { front: 'a', back: 'b', image: 'media/day-21/card.jpg' },
+            { front: 'c', back: 'd', image: 'https://example.com/remote.jpg' },
+            { front: 'e', back: 'f' },
+          ],
+        },
+      ],
+    });
+    expect(collectMediaPaths(day).sort()).toEqual(['media/day-21/card.jpg', 'media/day-21/in-cake-letter.jpg', 'media/day-21/in-cake.jpg']);
+  });
   test('https cover is ignored', () => {
     expect(collectMediaPaths(makeDay(1, { cover: 'https://x.test/c.jpg' }))).toEqual([]);
   });

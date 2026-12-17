@@ -11,7 +11,7 @@ import { parseYouTubeId } from './youtube';
 export interface FieldSpec {
   key: string;
   label: string;
-  kind: 'text' | 'textarea' | 'markdown' | 'url' | 'youtube' | 'image' | 'video' | 'audio' | 'image-list' | 'select' | 'blocks';
+  kind: 'text' | 'textarea' | 'markdown' | 'url' | 'youtube' | 'image' | 'video' | 'audio' | 'image-list' | 'card-list' | 'select' | 'blocks';
   required?: boolean;
   options?: string[];
   help?: string;
@@ -53,6 +53,11 @@ function imageEntry(raw: unknown, path: string): string[] {
   return [...media(raw, 'src', path, true), ...text(raw, 'alt', path, false), ...text(raw, 'caption', path, false)];
 }
 
+function flipCard(raw: unknown, path: string): string[] {
+  if (!isRecord(raw)) return [`${path}: debe ser un objeto con frente y reverso`];
+  return [...text(raw, 'front', path, true), ...text(raw, 'back', path, true), ...media(raw, 'image', path, false), ...text(raw, 'alt', path, false)];
+}
+
 function answerId(raw: Record<string, unknown>, path: string): string[] {
   const id = raw.id;
   if (id === undefined || id === null || (typeof id === 'string' && ANSWER_ID.test(id))) return [];
@@ -62,6 +67,7 @@ function answerId(raw: Record<string, unknown>, path: string): string[] {
 /** Velitas del pastel: "1" … "9" (el editor las elige en una lista). */
 export const CAKE_CANDLES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 export const COUNTER_DIRECTIONS = ['since', 'until'];
+export const MAX_FLIP_CARDS = 12;
 
 /**
  * Validates a single block. Nested letters are rejected unless `allowLetter` is true, and nested
@@ -373,6 +379,26 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       if (raw.direction !== undefined && !COUNTER_DIRECTIONS.includes(raw.direction as string)) {
         errors.push(`${path}.direction: debe ser "since" (desde) o "until" (hasta)`);
       }
+      return errors;
+    },
+  },
+  flipcards: {
+    type: 'flipcards',
+    label: 'Tarjetas que se voltean',
+    icon: 'cards',
+    fields: [
+      { key: 'title', label: 'Título', kind: 'text' },
+      { key: 'intro', label: 'Texto de arriba', kind: 'textarea', help: 'Por ejemplo: "Toque cada tarjeta para descubrir lo que hay detrás".' },
+      { key: 'cards', label: 'Tarjetas', kind: 'card-list', required: true, help: `De 1 a ${MAX_FLIP_CARDS}. El frente es lo que ve primero; al tocarla, se voltea y aparece el reverso.` },
+      { key: 'doneText', label: 'Mensaje al voltearlas todas', kind: 'text', help: 'Si lo dejas vacío no se muestra nada.' },
+    ],
+    create: () => ({ type: 'flipcards', cards: [{ front: '', back: '' }, { front: '', back: '' }] }),
+    validate(raw, path) {
+      const errors = [...text(raw, 'title', path, false), ...text(raw, 'intro', path, false), ...text(raw, 'doneText', path, false)];
+      const cards = raw.cards;
+      if (!Array.isArray(cards) || cards.length === 0) errors.push(`${path}.cards: debe tener al menos una tarjeta`);
+      else if (cards.length > MAX_FLIP_CARDS) errors.push(`${path}.cards: como máximo ${MAX_FLIP_CARDS} tarjetas`);
+      else cards.forEach((c, i) => errors.push(...flipCard(c, `${path}.cards[${i}]`)));
       return errors;
     },
   },
