@@ -1,0 +1,25 @@
+{
+  "day": 19,
+  "published": true,
+  "title": "Hoy es nuestra cita",
+  "blocks": [
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "Mi princesa hermosa, hoy es el día que le pedí el 13: usted, yo y Avengers: Doomsday en el cine. Póngase linda (aunque ya lo es), que hoy la película es lo de menos."
+    },
+    {
+      "type": "coupon",
+      "id": "palomitas",
+      "eyebrow": "Para este mediodía…",
+      "title": "Vale por unos nachos",
+      "description": "Del tamaño que usted quiera, para compartir… o no.",
+      "buttonLabel": "Canjear",
+      "redeemedReply": "¡Canjeado! Enséñeme esta pantalla en la dulcería del cine."
+    },
+    {
+      "type": "text",
+      "content": "Gracias por decirme que sí. Cualquier plan es mejor si es con usted."
+    }
+  ]
+}
