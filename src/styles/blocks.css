@@ -1341,6 +1341,7 @@
 }
 
 .counter__timer[hidden],
+.counter__big[hidden],
 .counter__unit[hidden],
 .counter__done[hidden] {
   display: none;
@@ -1402,6 +1403,24 @@
 
 .counter__clock .counter__label {
   font-size: 0.7rem;
+}
+
+/* Menos de un día: el reloj crece y ocupa el lugar de los números grandes. */
+.counter[data-clock-only] .counter__clock {
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+}
+
+.counter[data-clock-only] .counter__clock .counter__num {
+  font-size: clamp(2.4rem, 12vw, 3.2rem);
+}
+
+.counter[data-clock-only] .counter__clock .counter__label {
+  font-size: 0.8rem;
+}
+
+.counter[data-clock-only] .counter__sep {
+  font-size: clamp(2.1rem, 10vw, 2.8rem);
 }
 
 .counter__sep {

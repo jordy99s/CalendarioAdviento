@@ -138,6 +138,10 @@ registerBlock('counter', (block, ctx) => {
     // Los ceros a la izquierda sobran: "5 días" en vez de "0 años 0 meses 5 días".
     units.years.el.hidden = span.years === 0;
     units.months.el.hidden = span.years === 0 && span.months === 0;
+    // Con menos de un día, un "0 días" gigante sobra: el reloj pasa a ser el protagonista.
+    const clockOnly = span.years === 0 && span.months === 0 && span.days === 0;
+    big.hidden = clockOnly;
+    el.toggleAttribute('data-clock-only', clockOnly);
 
     if (totals) {
       const d = Math.floor(span.total / DAY);

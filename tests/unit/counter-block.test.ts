@@ -137,8 +137,19 @@ describe('contador "hasta"', () => {
     expect(num(el, 'minutes')).toBe('29');
     expect(num(el, 'seconds')).toBe('15');
     expect(el.querySelector('.counter__total')).toBeNull();
+    expect(el.hasAttribute('data-clock-only')).toBe(false);
+    expect(el.querySelector<HTMLElement>('.counter__big')!.hidden).toBe(false);
     vi.advanceTimersByTime(1000);
     expect(num(el, 'seconds')).toBe('14');
+  });
+
+  it('con menos de un día no muestra "0 días": solo el reloj, más grande', () => {
+    const el = mount(counter({ date: '2026-12-16', direction: 'until' }));
+    expect(el.hasAttribute('data-clock-only')).toBe(true);
+    expect(el.querySelector<HTMLElement>('.counter__big')!.hidden).toBe(true);
+    expect(num(el, 'hours')).toBe('11');
+    expect(num(el, 'minutes')).toBe('29');
+    expect(num(el, 'seconds')).toBe('15');
   });
 
   it('al llegar la fecha muestra el mensaje final, también si llega con la sorpresa abierta', () => {
