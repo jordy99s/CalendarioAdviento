@@ -46,7 +46,7 @@ Si prefieres escribir el JSON a mano:
 4. Revisa con `npm run validate:content` y mira el resultado con `npm run dev` (en el panel **🛠 Sim** pon la fecha de ese día para poder abrirlo).
 5. Sigue desde el paso 4: `git add content`, `git commit`, `git push`.
 
-## Referencia rápida: los 14 bloques
+## Referencia rápida: los 15 bloques
 
 Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan con `media/`.
 
@@ -66,6 +66,7 @@ Los campos en **negrita** son obligatorios. Todas las rutas de media empiezan co
 | `cake` — pastel de cumpleaños: ella apaga las velitas tocándolas (o soplando, si su teléfono deja usar el micrófono) y se revela lo de dentro, con confeti. Solo suelto en el día | `eyebrow`, `title`, `candles` (`"1"`–`"9"`), `age`, `doneTitle`, `wish`, `blocks`, `id` | `{ "type": "cake", "candles": "5", "blocks": [] }` |
 | `counter` — contador en vivo: tiempo desde una fecha (`since`) o cuenta regresiva hasta ella (`until`) | **`date`** (AAAA-MM-DD, opcional HH:MM), `direction`, `eyebrow`, `title`, `caption`, `doneText` | `{ "type": "counter", "date": "2025-04-26" }` |
 | `flipcards` — tarjetas que se voltean al tocarlas (frente → reverso) | **`cards`** (1–12, cada una con **`front`**, **`back`**, `image`, `alt`), `title`, `intro`, `doneText` | `{ "type": "flipcards", "cards": [ { "front": "…", "back": "…" } ] }` |
+| `quiz` — preguntas de opción múltiple, una a la vez, con puntaje al final | **`questions`** (1–10, cada una con **`question`**, **`options`** (2–4), **`answer`** (0 = la primera opción), `note`), `title`, `intro`, `doneText` | `{ "type": "quiz", "questions": [ { "question": "…", "options": ["…", "…"], "answer": 0 } ] }` |
 
 Un día completo con dos bloques:
 

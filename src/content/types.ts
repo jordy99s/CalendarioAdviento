@@ -63,8 +63,25 @@ export type Block =
       cards: FlipCard[];
       /** Mensaje al voltearlas todas. */
       doneText?: string;
+    }
+  | {
+      type: 'quiz';
+      title?: string; intro?: string;
+      /** De 1 a 10 preguntas de opción múltiple, una a la vez. */
+      questions: QuizQuestion[];
+      /** Mensaje al final, debajo del puntaje. */
+      doneText?: string;
     };
 export interface FlipCard { front: string; back: string; image?: string; alt?: string }
+export interface QuizQuestion {
+  question: string;
+  /** De 2 a 4 opciones. */
+  options: string[];
+  /** Posición de la opción correcta (0 = la primera). */
+  answer: number;
+  /** Se muestra después de responder (acierte o no). */
+  note?: string;
+}
 export type BlockType = Block['type'];
 export interface DayContent {
   day: number; published: boolean; title: string; subtitle?: string;

@@ -11,7 +11,7 @@ import { parseYouTubeId } from './youtube';
 export interface FieldSpec {
   key: string;
   label: string;
-  kind: 'text' | 'textarea' | 'markdown' | 'url' | 'youtube' | 'image' | 'video' | 'audio' | 'image-list' | 'card-list' | 'select' | 'blocks';
+  kind: 'text' | 'textarea' | 'markdown' | 'url' | 'youtube' | 'image' | 'video' | 'audio' | 'image-list' | 'card-list' | 'quiz-list' | 'select' | 'blocks';
   required?: boolean;
   options?: string[];
   help?: string;
@@ -58,6 +58,24 @@ function flipCard(raw: unknown, path: string): string[] {
   return [...text(raw, 'front', path, true), ...text(raw, 'back', path, true), ...media(raw, 'image', path, false), ...text(raw, 'alt', path, false)];
 }
 
+function quizQuestion(raw: unknown, path: string): string[] {
+  if (!isRecord(raw)) return [`${path}: debe ser un objeto con pregunta, opciones y respuesta`];
+  const errors = [...text(raw, 'question', path, true), ...text(raw, 'note', path, false)];
+  const options = raw.options;
+  if (!Array.isArray(options) || options.length < MIN_QUIZ_OPTIONS || options.length > MAX_QUIZ_OPTIONS) {
+    errors.push(`${path}.options: debe tener de ${MIN_QUIZ_OPTIONS} a ${MAX_QUIZ_OPTIONS} opciones`);
+    return errors;
+  }
+  options.forEach((o, i) => {
+    if (typeof o !== 'string' || o.trim() === '') errors.push(`${path}.options[${i}]: la opción ${QUIZ_LETTERS[i]} no puede estar vacía`);
+  });
+  const answer = raw.answer;
+  if (typeof answer !== 'number' || !Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+    errors.push(`${path}.answer: debe indicar cuál de las opciones es la correcta`);
+  }
+  return errors;
+}
+
 function answerId(raw: Record<string, unknown>, path: string): string[] {
   const id = raw.id;
   if (id === undefined || id === null || (typeof id === 'string' && ANSWER_ID.test(id))) return [];
@@ -68,6 +86,11 @@ function answerId(raw: Record<string, unknown>, path: string): string[] {
 export const CAKE_CANDLES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 export const COUNTER_DIRECTIONS = ['since', 'until'];
 export const MAX_FLIP_CARDS = 12;
+export const MAX_QUIZ_QUESTIONS = 10;
+export const MIN_QUIZ_OPTIONS = 2;
+export const MAX_QUIZ_OPTIONS = 4;
+/** Letra de cada opción del quiz, en el editor y en la página. */
+export const QUIZ_LETTERS = ['A', 'B', 'C', 'D'];
 
 /**
  * Validates a single block. Nested letters are rejected unless `allowLetter` is true, and nested
@@ -385,7 +408,7 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
   flipcards: {
     type: 'flipcards',
     label: 'Tarjetas que se voltean',
-    icon: 'cards',
+    icon: 'flipcards',
     fields: [
       { key: 'title', label: 'Título', kind: 'text' },
       { key: 'intro', label: 'Texto de arriba', kind: 'textarea', help: 'Por ejemplo: "Toque cada tarjeta para descubrir lo que hay detrás".' },
@@ -399,6 +422,32 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       if (!Array.isArray(cards) || cards.length === 0) errors.push(`${path}.cards: debe tener al menos una tarjeta`);
       else if (cards.length > MAX_FLIP_CARDS) errors.push(`${path}.cards: como máximo ${MAX_FLIP_CARDS} tarjetas`);
       else cards.forEach((c, i) => errors.push(...flipCard(c, `${path}.cards[${i}]`)));
+      return errors;
+    },
+  },
+  quiz: {
+    type: 'quiz',
+    label: 'Quiz de preguntas',
+    icon: 'quiz',
+    fields: [
+      { key: 'title', label: 'Título', kind: 'text', help: 'Por ejemplo: "¿Cuánto me conoce?".' },
+      { key: 'intro', label: 'Texto de arriba', kind: 'textarea' },
+      {
+        key: 'questions',
+        label: 'Preguntas',
+        kind: 'quiz-list',
+        required: true,
+        help: `De 1 a ${MAX_QUIZ_QUESTIONS}. Ella las responde una a una; al elegir, ve si acertó y cuál era la correcta. Al final ve su puntaje.`,
+      },
+      { key: 'doneText', label: 'Mensaje al final', kind: 'textarea', help: 'Aparece debajo del puntaje. Si lo dejas vacío no se muestra nada.' },
+    ],
+    create: () => ({ type: 'quiz', questions: [{ question: '', options: ['', ''], answer: 0 }] }),
+    validate(raw, path) {
+      const errors = [...text(raw, 'title', path, false), ...text(raw, 'intro', path, false), ...text(raw, 'doneText', path, false)];
+      const questions = raw.questions;
+      if (!Array.isArray(questions) || questions.length === 0) errors.push(`${path}.questions: debe tener al menos una pregunta`);
+      else if (questions.length > MAX_QUIZ_QUESTIONS) errors.push(`${path}.questions: como máximo ${MAX_QUIZ_QUESTIONS} preguntas`);
+      else questions.forEach((q, i) => errors.push(...quizQuestion(q, `${path}.questions[${i}]`)));
       return errors;
     },
   },

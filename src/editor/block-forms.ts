@@ -2,8 +2,17 @@
  * Formularios generados desde `blockSchemas[type].fields`: un tipo de bloque nuevo aparece en el editor
  * sin tocar este archivo (solo hace falta una entrada en el esquema y un renderer).
  */
-import { blockSchemas, CAKE_CANDLES, MAX_FLIP_CARDS, type FieldSpec } from '../content/block-schema';
-import type { Block, BlockType, DayContent, FlipCard, MediaImage } from '../content/types';
+import {
+  blockSchemas,
+  CAKE_CANDLES,
+  MAX_FLIP_CARDS,
+  MAX_QUIZ_OPTIONS,
+  MAX_QUIZ_QUESTIONS,
+  MIN_QUIZ_OPTIONS,
+  QUIZ_LETTERS,
+  type FieldSpec,
+} from '../content/block-schema';
+import type { Block, BlockType, DayContent, FlipCard, MediaImage, QuizQuestion } from '../content/types';
 import { h } from '../ui/dom';
 import {
   markdownField,
@@ -31,6 +40,7 @@ const GLYPHS: Record<string, string> = {
   cake: '🎂',
   counter: '⏳',
   flipcards: '🃏',
+  quiz: '🎯',
   link: '🔗',
 };
 const SELECT_LABELS: Record<string, string> = {
@@ -40,6 +50,7 @@ const SELECT_LABELS: Record<string, string> = {
   until: 'Cuenta regresiva hasta una fecha',
   ...Object.fromEntries(CAKE_CANDLES.map((n) => [n, n === '1' ? '1 velita' : `${n} velitas`])),
 };
+const QUIZ_ANSWER_LABELS: Record<string, string> = Object.fromEntries(QUIZ_LETTERS.map((l, i) => [String(i), `La opción ${l}`]));
 
 type Rec = Record<string, unknown>;
 
@@ -210,6 +221,119 @@ function cardListField(env: FormEnv, block: Rec, spec: FieldSpec, path: string):
   );
 }
 
+/* ----------------------------------------------------------- quiz-list -- */
+
+/**
+ * Las opciones vacías del final no se guardan (C y D son opcionales); la respuesta correcta se elige
+ * por letra entre las opciones escritas.
+ */
+function quizListField(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTMLElement {
+  if (!Array.isArray(block[spec.key])) block[spec.key] = [];
+  const questions = block[spec.key] as QuizQuestion[];
+  const listPath = `${path}.${spec.key}`;
+  const list = h('div', { class: 'ed-items' });
+  const add = h('button', { type: 'button', class: 'ed-btn' }, '＋ Agregar pregunta');
+
+  function render(focus?: { index: number; act: string }): void {
+    add.disabled = questions.length >= MAX_QUIZ_QUESTIONS;
+    add.title = add.disabled ? `Como máximo ${MAX_QUIZ_QUESTIONS} preguntas` : '';
+    list.replaceChildren(
+      ...questions.map((q, i) => {
+        const base = `${listPath}[${i}]`;
+        if (!Array.isArray(q.options)) q.options = ['', ''];
+        if (typeof q.answer !== 'number') q.answer = 0;
+        const drafts = QUIZ_LETTERS.map((_, j) => q.options[j] ?? '');
+        const answerSlot = h('div', {});
+        const answerField = (): HTMLElement => {
+          const count = Math.max(MIN_QUIZ_OPTIONS, q.options.length);
+          const values = QUIZ_LETTERS.slice(0, count).map((_, j) => String(j));
+          return selectField(env, {
+            label: 'Respuesta correcta',
+            path: `${base}.answer`,
+            required: true,
+            value: String(q.answer),
+            options: values,
+            labels: QUIZ_ANSWER_LABELS,
+            onInput: (v) => { q.answer = Number(v); },
+          });
+        };
+        const sync = (): void => {
+          let n = drafts.length;
+          while (n > MIN_QUIZ_OPTIONS && (drafts[n - 1] ?? '').trim() === '') n--;
+          const before = q.options.length;
+          q.options = drafts.slice(0, n);
+          if (q.answer >= q.options.length) q.answer = 0;
+          // La lista de la respuesta solo cambia cuando cambia el número de opciones.
+          if (q.options.length !== before) answerSlot.replaceChildren(answerField());
+        };
+        answerSlot.append(answerField());
+        const buttons = itemButtons(i, questions.length, `la pregunta ${i + 1}`, {
+          move(dir) {
+            move(questions, i, i + dir);
+            env.changed();
+            render({ index: i + dir, act: dir < 0 ? 'up' : 'down' });
+          },
+          remove() {
+            if (!confirm(`¿Quitar la pregunta ${i + 1}?`)) return;
+            questions.splice(i, 1);
+            env.changed();
+            render({ index: Math.min(i, questions.length - 1), act: 'del' });
+          },
+        });
+        return h(
+          'div',
+          { class: 'ed-item', dataset: { item: String(i) } },
+          h('div', { class: 'ed-item__head' }, h('strong', {}, `Pregunta ${i + 1}`), h('span', { class: 'ed-actions' }, buttons.up, buttons.down, buttons.del)),
+          textField(env, { label: 'La pregunta', path: `${base}.question`, required: true, multiline: true, rows: 2, value: q.question ?? '', onInput: (v) => { q.question = v; } }),
+          ...QUIZ_LETTERS.map((letter, j) =>
+            textField(env, {
+              label: j < MIN_QUIZ_OPTIONS ? `Opción ${letter}` : `Opción ${letter} (opcional)`,
+              path: `${base}.options[${j}]`,
+              required: j < MIN_QUIZ_OPTIONS,
+              value: drafts[j] ?? '',
+              onInput: (v) => {
+                drafts[j] = v;
+                sync();
+              },
+            }),
+          ),
+          answerSlot,
+          textField(env, {
+            label: 'Nota después de responder (opcional)',
+            path: `${base}.note`,
+            multiline: true,
+            rows: 2,
+            help: 'Aparece al responder, acierte o no. Por ejemplo, la historia detrás de la respuesta.',
+            value: q.note ?? '',
+            onInput: (v) => { if (v) q.note = v; else delete q.note; },
+          }),
+          env.errors.slot(`${base}.options`),
+        );
+      }),
+    );
+    if (focus) refocus(list, focus.index, focus.act);
+  }
+
+  add.addEventListener('click', () => {
+    if (questions.length >= MAX_QUIZ_QUESTIONS) return;
+    questions.push({ question: '', options: ['', ''], answer: 0 });
+    env.changed();
+    render({ index: questions.length - 1, act: 'up' });
+  });
+
+  render();
+  const id = uid();
+  return h(
+    'div',
+    { class: 'ed-field ed-field--group', role: 'group', 'aria-labelledby': id },
+    h('span', { class: 'ed-field__label', id }, spec.label, spec.required ? h('span', { class: 'ed-field__req' }, ' *') : null),
+    spec.help ? h('p', { class: 'ed-field__help' }, spec.help) : null,
+    list,
+    h('div', { class: 'ed-actions ed-actions--wrap' }, add),
+    env.errors.slot(listPath),
+  );
+}
+
 /* --------------------------------------------------------- campos de un bloque -- */
 
 function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTMLElement {
@@ -241,6 +365,8 @@ function fieldFor(env: FormEnv, block: Rec, spec: FieldSpec, path: string): HTML
       return imageListField(env, block, spec, path);
     case 'card-list':
       return cardListField(env, block, spec, path);
+    case 'quiz-list':
+      return quizListField(env, block, spec, path);
     case 'blocks': {
       if (!Array.isArray(block[spec.key])) block[spec.key] = [];
       const id = uid();
