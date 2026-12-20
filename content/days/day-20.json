@@ -1,0 +1,16 @@
+{
+  "day": 20,
+  "published": true,
+  "title": "La cuenta regresiva",
+  "blocks": [
+    {
+      "type": "counter",
+      "direction": "until",
+      "date": "2026-12-21",
+      "eyebrow": "Mañana es un día muy especial…",
+      "title": "Para su cumpleaños faltan",
+      "caption": "Y yo estoy contando cada segundo.",
+      "doneText": "¡Ya es su cumpleaños! Abra la casilla del 21."
+    }
+  ]
+}
