@@ -1,0 +1,22 @@
+{
+  "day": 21,
+  "published": true,
+  "title": "¡Feliz cumpleaños!",
+  "blocks": [
+    {
+      "type": "cake",
+      "eyebrow": "Hoy es su día mi amor…",
+      "candles": "5",
+      "wish": "Que se le cumpla todo lo que pidió.",
+      "blocks": [
+        {
+          "type": "letter",
+          "greeting": "Mi papita hermosa",
+          "content": "[Aquí va su carta de cumpleaños]",
+          "signature": "Jordy V."
+        }
+      ],
+      "doneTitle": "¡Feliz cumpleaños mi princesa hermosa!"
+    }
+  ]
+}
