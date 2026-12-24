@@ -21,6 +21,8 @@ export interface RenderContext {
     get(id: string): 'yes' | 'no' | null;
     set(id: string, value: 'yes' | 'no' | null): void;
   };
+  /** Lee (sin cambiarla) la respuesta de una pregunta de otro día. Falta en la vista previa del editor. */
+  answerOf?: (day: number, id: string) => 'yes' | 'no' | null;
 }
 
 export type BlockRenderer<T extends Block = Block> = (block: T, ctx: RenderContext) => HTMLElement;

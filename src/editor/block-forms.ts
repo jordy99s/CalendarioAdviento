@@ -41,6 +41,7 @@ const GLYPHS: Record<string, string> = {
   counter: '⏳',
   flipcards: '🃏',
   quiz: '🎯',
+  recall: '💭',
   link: '🔗',
 };
 const SELECT_LABELS: Record<string, string> = {

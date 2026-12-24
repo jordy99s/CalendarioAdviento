@@ -104,6 +104,7 @@ function runOpenDay(day: number, app: AppController, trigger: HTMLElement | null
         timeZone: config.timezone,
         // La respuesta a una pregunta se guarda en el progreso de ella, por día.
         answers: { get: (id) => store.answer(day, id), set: (id, value) => store.setAnswer(day, id, value) },
+        answerOf: (otherDay, id) => store.answer(otherDay, id),
       },
     });
     phase('reading');

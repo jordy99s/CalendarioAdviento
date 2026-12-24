@@ -23,7 +23,7 @@ const BURST_CLEANUP_MS = 2000;
 /** Distingue entre varias copias del bloque en la misma página (editor + app, o dos renders). */
 let renders = 0;
 
-function art(markup: string, viewBox: string = VIEWBOX.icon): SVGElement {
+export function art(markup: string, viewBox: string = VIEWBOX.icon): SVGElement {
   const tpl = document.createElement('template');
   tpl.innerHTML = `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${markup}</svg>`;
   return tpl.content.firstElementChild as SVGElement;

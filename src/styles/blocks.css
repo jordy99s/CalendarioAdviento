@@ -1665,6 +1665,39 @@ html[data-effects='off'] .flipcard__inner {
   }
 }
 
+/* ----------------------------------------------- recordar una respuesta -- */
+
+/* Usa la tarjeta de la pregunta (.ask): se reconoce como la misma del día en que respondió. */
+.recall__q {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 6vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.recall__answer {
+  display: inline-block;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--red);
+  box-shadow: inset 0 0 0 1.5px var(--gold-light);
+}
+
+.recall__reply {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
 /* ---------------------------------------------------------------- quiz -- */
 
 /* Una pregunta a la vez en una tarjeta de papel; la correcta se pinta verde pino y la fallada se apaga. */

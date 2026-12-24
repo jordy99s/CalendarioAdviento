@@ -71,6 +71,17 @@ export type Block =
       questions: QuizQuestion[];
       /** Mensaje al final, debajo del puntaje. */
       doneText?: string;
+    }
+  | {
+      type: 'recall';
+      /** Día de la pregunta que se recuerda, de "1" a "25" (texto, como lo escribe el editor). */
+      fromDay: string;
+      question: string; eyebrow?: string;
+      yesText: string; noText?: string;
+      /** Si no la respondió, o abrió el calendario en otro teléfono. */
+      emptyText?: string;
+      /** El mismo identificador de la pregunta original, si tenía uno. */
+      id?: string;
     };
 export interface FlipCard { front: string; back: string; image?: string; alt?: string }
 export interface QuizQuestion {

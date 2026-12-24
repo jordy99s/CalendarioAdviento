@@ -186,7 +186,7 @@ Reglas:
 - Los días sin archivo son válidos: esa casilla muestra el mensaje de "preparando algo especial" una vez desbloqueada.
 - Los textos entre corchetes (`[Tu firma]`) se tratan como pendientes: `npm run validate:content` avisa si quedan. **Antes de publicar la primera sorpresa** debes reemplazar `signature` y `messages.allOpened.message` en `content/calendar.json`: en cuanto hay un día publicado, `validate:content` falla (y el despliegue se bloquea) mientras queden textos provisionales.
 
-### Los 15 tipos de bloque
+### Los 16 tipos de bloque
 
 | `type` | Para qué sirve | Campos (obligatorios en negrita) | Ejemplo mínimo |
 |---|---|---|---|
@@ -205,6 +205,7 @@ Reglas:
 | `counter` | Contador en vivo (se mueve cada segundo): el tiempo que ha pasado desde una fecha, con el total en días, horas y minutos, o una cuenta regresiva hasta ella. Usa la hora del calendario (Managua) | **`date`** (`"2025-04-26"` o `"2025-04-26 20:30"`), `direction` (`since` por defecto, o `until`), `eyebrow`, `title`, `caption`, `doneText` (al llegar la fecha, solo con `until`) | `{ "type": "counter", "date": "2025-04-26", "title": "Llevamos juntos" }` |
 | `flipcards` | Rejilla de tarjetas boca abajo: al tocar una, gira y muestra su reverso. Cuenta cuántas ha descubierto y, al voltearlas todas, muestra `doneText`. No se guarda: al reabrir vuelven a estar boca abajo | **`cards`** (de 1 a 12: **`front`**, **`back`**, `image` opcional en el frente, `alt`), `title`, `intro`, `doneText` | `{ "type": "flipcards", "cards": [ { "front": "5 de abril", "back": "Nuestra primera cita." } ] }` |
 | `quiz` | Preguntas de opción múltiple, una a la vez. Al elegir ve si acertó (la correcta en verde) y la nota de la pregunta; al final, "Acertó N de M", una frase según el puntaje y `doneText`, con un botón para jugar otra vez. No se guarda | **`questions`** (de 1 a 10: **`question`**, **`options`** de 2 a 4, **`answer`** = posición de la correcta empezando en 0, `note` opcional), `title`, `intro`, `doneText` | `{ "type": "quiz", "questions": [ { "question": "¿Dónde nos conocimos?", "options": ["En la U", "En Tinder"], "answer": 1 } ] }` |
+| `recall` | Recuerda una pregunta de otro día y muestra un texto según lo que respondió en ese teléfono (Sí, No o sin respuesta). Solo lee la respuesta | **`fromDay`** (texto, `"1"` a `"25"`), **`question`**, **`yesText`**, `noText`, `emptyText`, `eyebrow`, `id` (el de la pregunta original, si tenía) | `{ "type": "recall", "fromDay": "1", "question": "¿Pasamos la Navidad juntos?", "yesText": "Y hoy por fin es 24." }` |
 
 La guía rápida repite esta tabla con ejemplos más completos.
 

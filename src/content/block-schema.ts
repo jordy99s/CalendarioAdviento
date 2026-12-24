@@ -451,4 +451,34 @@ export const blockSchemas: Record<BlockType, BlockSchema> = {
       return errors;
     },
   },
+  recall: {
+    type: 'recall',
+    label: 'Recordar una respuesta',
+    icon: 'recall',
+    fields: [
+      { key: 'fromDay', label: 'Día de la pregunta', kind: 'text', required: true, help: 'El número del día donde ella respondió, por ejemplo 1.' },
+      { key: 'question', label: 'La pregunta que le hiciste', kind: 'textarea', required: true },
+      { key: 'eyebrow', label: 'Texto pequeño de arriba', kind: 'text', help: 'Si lo dejas vacío se usa "¿Se acuerda de esta pregunta?".' },
+      { key: 'yesText', label: 'Si respondió que sí', kind: 'textarea', required: true },
+      { key: 'noText', label: 'Si respondió que no', kind: 'textarea', help: 'Si lo dejas vacío se usa el texto de abajo.' },
+      { key: 'emptyText', label: 'Si no hay respuesta guardada', kind: 'textarea', help: 'Por si no contestó o abre el calendario en otro teléfono: que tenga sentido sin saber qué respondió.' },
+      { key: 'id', label: 'Identificador de la pregunta (opcional)', kind: 'text', help: 'Solo si la pregunta original tenía uno.' },
+    ],
+    create: () => ({ type: 'recall', fromDay: '1', question: '', yesText: '' }),
+    validate(raw, path) {
+      const errors = [
+        ...text(raw, 'question', path, true),
+        ...text(raw, 'eyebrow', path, false),
+        ...text(raw, 'yesText', path, true),
+        ...text(raw, 'noText', path, false),
+        ...text(raw, 'emptyText', path, false),
+      ];
+      // Vacío cuenta como "sin identificador": el editor deja "" al borrar el campo.
+      if (raw.id !== '') errors.push(...answerId(raw, path));
+      if (typeof raw.fromDay !== 'string' || !/^([1-9]|1\d|2[0-5])$/.test(raw.fromDay)) {
+        errors.push(`${path}.fromDay: debe ser el número de un día, de "1" a "25"`);
+      }
+      return errors;
+    },
+  },
 };
