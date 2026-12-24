@@ -1,0 +1,29 @@
+{
+  "day": 23,
+  "published": true,
+  "title": "Póngase los audífonos",
+  "cover": "media/day-23/whatsapp-image-2026-12-24-at-12-16-27-pm.jpeg",
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Mi princesa hermosa, esta vez no quise escribirle: preferí que me escuchara."
+    },
+    {
+      "type": "audio",
+      "src": "media/day-23/whatsapp-audio-2026-12-24-at-11-27-34-am.mp3",
+      "title": "Vámonos a Marte",
+      "caption": "Escúchelo todas las veces que quiera."
+    },
+    {
+      "type": "audio",
+      "src": "media/day-23/whatsapp-audio-2026-12-24-at-11-27-21-am.mp3",
+      "title": "Happy Life",
+      "caption": "La amo con mi alma mi amor."
+    },
+    {
+      "type": "text",
+      "style": "dedication",
+      "content": "Ya solo queda una casilla mi papita hermosa. Gracias por abrir cada una de estas sorpresas conmigo."
+    }
+  ]
+}

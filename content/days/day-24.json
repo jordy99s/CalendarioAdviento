@@ -1,0 +1,57 @@
+{
+  "day": 24,
+  "published": true,
+  "title": "Nuestra Navidad",
+  "cover": "media/day-24/whatsapp-image-2026-12-19-at-10-48-19-pm.jpeg",
+  "blocks": [
+    {
+      "type": "recall",
+      "fromDay": "1",
+      "eyebrow": "¿Se acuerda del día 1?",
+      "question": "¿Le gustaría pasar esta Navidad conmigo?",
+      "yesText": "Hoy por fin es 24. Conté los días, mi amor, y aquí estamos.",
+      "noText": "Hoy es 24, y no hay nadie con quien quisiera pasarlo más que con usted. La invitación sigue en pie, mi amor.",
+      "emptyText": "Hoy es 24, y no hay nadie con quien quisiera pasarlo más que con usted."
+    },
+    {
+      "type": "text",
+      "content": "Este mes hubo una sorpresa para cada día. Antes de la última carta, un pequeño repaso de lo que hubo adentro."
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "media/day-02/whatsapp-image-2026-12-01-at-10-55-57-pm-2.jpeg",
+          "caption": "Día 2: nuestra primera Navidad juntos"
+        },
+        {
+          "src": "media/day-06/whatsapp-image-2026-12-07-at-10-51-02-am.jpeg",
+          "caption": "Día 6: su sonrisa, que me arregla cualquier día"
+        },
+        {
+          "src": "media/day-09/whatsapp-image-2026-12-14-at-7-19-29-pm.jpeg",
+          "caption": "Día 9: nuestra primera cita"
+        },
+        {
+          "src": "media/day-11/whatsapp-image-2026-12-14-at-7-20-19-pm.jpeg",
+          "caption": "Día 11: nuestro primer día como novios"
+        },
+        {
+          "src": "media/day-11/whatsapp-image-2026-12-14-at-7-49-54-pm.jpeg",
+          "caption": "Día 11: nuestro primer año como novios"
+        },
+        {
+          "src": "media/day-22/whatsapp-image-2026-12-21-at-10-21-39-pm-1.jpeg",
+          "caption": "Día 21: sus 25"
+        }
+      ],
+      "caption": "24 días y una sola razón: usted."
+    },
+    {
+      "type": "letter",
+      "greeting": "Mi princesa hermosa",
+      "content": "Para mí, mi mayor regalo en esta Navidad (y en todas las navidades) es usted. Desde que la conocí y hasta este preciso segundo, no he sentido más que agradecimientos hacia usted por todo lo que le ha dado y le sigue dando a mi vida. Gracias por todo su amor, todo su cariño, todo su afecto, todos sus abrazos, todos sus besos y por toda la paciencia que ha tenido este año mi amorcito lindo.\n\nAmo lo que está construyendo cada día, amo el futuro tan lindo que se nos viene y todos los retos que vamos a saber sobrellevar.\n\nLa amo con toda mi alma mi papita hermosa, deseo desde el fondo de mi corazón que todas las metas que tiene planeadas para el próximo año se cumplan amorcito y yo estaré ahí para celebrar junto a usted.\n\nLe deseo una feliz navidad mi amor, la amo una infinidad de infinitos.\n",
+      "signature": "Siempre suyo, Jordy V."
+    }
+  ]
+}
